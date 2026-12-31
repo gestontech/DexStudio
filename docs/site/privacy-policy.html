@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy policy | DexStudio</title>
+<meta name="description" content="What DexStudio stores, what it sends, and to whom.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0e1116">
+<link rel="icon" href="assets/dexstudio.png" type="image/png">
+<link rel="preload" href="assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <img src="assets/dexstudio.png" alt="" width="128" height="128">
+      DexStudio
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="guide.html">User guide</a>
+      <a href="privacy-policy.html" aria-current="page">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="doc">
+  <div class="wrap doc-layout">
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ul>
+          <li><a href="#summary">Summary</a></li>
+          <li><a href="#what-data-we-collect">What Data We Collect</a></li>
+          <li><a href="#how-the-app-works">How the App Works</a></li>
+          <li><a href="#network-access">Network Access</a></li>
+          <li><a href="#running-a-command-in-termux-user-initiated">Running a Command in Termux (User-Initiated)</a></li>
+          <li><a href="#android-backup-on-by-default">Android Backup (On by Default)</a></li>
+          <li><a href="#what-we-do-not-do">What We Do NOT Do</a></li>
+          <li><a href="#data-stored-on-your-device">Data Stored on Your Device</a></li>
+          <li><a href="#third-party-services">Third-Party Services</a></li>
+          <li><a href="#childrens-privacy">Children&#x27;s Privacy</a></li>
+          <li><a href="#data-security">Data Security</a></li>
+          <li><a href="#changes-to-this-policy">Changes to This Policy</a></li>
+          <li><a href="#your-rights">Your Rights</a></li>
+          <li><a href="#open-source">Open Source</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <article class="content">
+        <h1>Privacy policy</h1>
+<p><strong>Effective Date: February 13, 2026</strong><br>
+<strong>Last Updated: December 17, 2026</strong></p>
+<h2 id="summary">Summary</h2>
+<p>DexStudio is a code editor that runs entirely on your Android device. <strong>We</strong> do not collect, transmit, or store any personal data, and there is no server of ours for anything to reach. Your code and files stay on your device unless you send them somewhere yourself, for example by pushing to a Git remote.</p>
+<p>Three exceptions to "nothing leaves the device", all under your control and none involving us. Android's own backup service copies your editor settings to your Google account if you have backup switched on (see <strong>Android Backup</strong> below). Anything you ask the app to fetch (an extension, a toolchain, an <code>npm install</code>) is a request you initiated, alongside several online lookups the editor performs on its own: it checks Open VSX for newer versions of your installed extensions and installs them, when you open a Python file without Black Formatter installed it looks that extension up on Open VSX so it can suggest it, and its built-in language features fetch JSON schemas, <code>npm</code> package metadata, and TypeScript type definitions when you work with files that use them (see <strong>Network Access</strong>).</p>
+<p>The third is different in kind and worth reading before you install either of the optional AI toolchains: <strong>GitHub Copilot Chat</strong> and <strong>Codex</strong> are not part of the base app, and neither is offered in the first-run picker. If you choose to install <strong>GitHub Copilot Chat</strong> on the Toolchains screen and sign in to GitHub, what you ask it and the code it attaches as context go to GitHub (see <strong>GitHub Copilot Chat</strong> below). If you install the optional <strong>Codex</strong> toolchain and sign in to OpenAI or give it an API key, what you ask it goes to OpenAI on the same terms (see <strong>Codex</strong> below). Both can be removed on the Toolchains screen at any time.</p>
+<hr />
+<h2 id="what-data-we-collect">What Data We Collect</h2>
+<p><strong>None.</strong> DexStudio does not collect any personal information, usage data, analytics, crash reports, or telemetry of any kind. There are no user accounts, no sign-up, no login, and no registration required to use the app.</p>
+<h2 id="how-the-app-works">How the App Works</h2>
+<p>DexStudio runs a local code editor server entirely on your Android device. The editor interface (VS Code Workbench) connects to this local server over <code>localhost</code> (127.0.0.1): your device talking to itself. No data is sent to any external server as part of normal app operation, apart from the connections listed under <strong>Network Access</strong> below, some of which the editor makes on its own.</p>
+<p>All code execution -- whether Node.js, Python, Bash, or any other bundled runtime -- happens 100% on your device.</p>
+<p>The system WebView that draws the editor is a Google component. DexStudio opts it out of WebView's usage metrics; its Safe Browsing check of the addresses a page loads stays on.</p>
+<p>The app asks for seven Android permissions of its own. <code>INTERNET</code> covers the
+connections listed under <strong>Network Access</strong> below, and the loopback
+traffic between the editor page and the local server. <code>FOREGROUND_SERVICE</code> and
+<code>FOREGROUND_SERVICE_SPECIAL_USE</code> keep that local server alive while you are
+working. <code>POST_NOTIFICATIONS</code> is for the notification showing the server's
+status.</p>
+<p>The other three do nothing until you turn them on yourself, and the app works
+without them. <code>MANAGE_EXTERNAL_STORAGE</code> is Android's All files access, which
+only a switch in the system settings gives. With it a folder in your device
+storage opens in place, by its path, and the editor and the terminal can then
+read and change every file on shared storage; without it such a folder is
+opened through Android's own picker and worked on as a copy (see <strong>Data Stored
+on Your Device</strong>). Android 10 has no such access, so there
+<code>WRITE_EXTERNAL_STORAGE</code>, which that release asks you about in a dialog, does
+the same; the app does not hold it on Android 11 or later.
+<code>com.termux.permission.RUN_COMMAND</code> is a permission the Termux app defines. It
+lets DexStudio hand Termux a command you typed and confirmed (see <strong>Running a
+Command in Termux</strong>), and it means nothing on a device without Termux.</p>
+<p>Two more are added by libraries the app is built with, and the Play listing
+shows that merged set rather than ours, so they are named here as well.
+<code>FOREGROUND_SERVICE_DATA_SYNC</code> comes from Google's asset delivery library, which
+is what downloads a language toolchain when you pick one. The other is a
+permission the app defines for itself, <code>DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</code>,
+added by AndroidX at signature protection level, which means only code signed
+with the same key as this app can use it; it exists so that a receiver the app
+registers while running cannot be reached by another app.</p>
+<p>There is no permission here for location, contacts, the camera, the microphone,
+the phone state, or any device identifier.</p>
+<h2 id="network-access">Network Access</h2>
+<p>DexStudio requires the INTERNET permission for the following purposes only:</p>
+<h3 id="extension-marketplace">Extension Marketplace</h3>
+<p>When you browse, search for, or install extensions, the app connects to <strong>Open VSX</strong> (https://open-vsx.org), an open-source extension registry operated by the Eclipse Foundation. These requests are made by the VS Code Workbench running in the WebView, not by any analytics or tracking code. Open VSX has its own privacy policy at https://open-vsx.org/about.</p>
+<p>Not every one of these connections is one you asked for, which is why this section is not headed "user-initiated" like the ones below it. The editor asks Open VSX for newer versions of the extensions you have installed when it starts and every 12 hours after that, whether or not you open the Extensions view, and it installs the updates it finds without asking. Both behaviours come from the editor and are on by default; you can turn them off in its settings, under <code>extensions.autoCheckUpdates</code> and <code>extensions.autoUpdate</code>. What goes out is the list of extensions to check, never anything from your files.</p>
+<p>The app also asks the editor to recommend the Black Formatter extension (<code>ms-python.black-formatter</code>) for Python files. When you open a Python file while that extension is not installed, the editor looks it up on Open VSX to show the suggestion. What goes out is that extension's identifier, never anything from your files. The setting <code>extensions.ignoreRecommendations</code> turns it off.</p>
+<h3 id="built-in-language-features">Built-in Language Features</h3>
+<p>Several of the editor's built-in language extensions fetch public metadata over HTTPS when you open or edit matching files, without waiting for an explicit command:</p>
+<ul>
+<li><strong>JSON schemas</strong>: When you open a JSON file (such as <code>package.json</code> or <code>tsconfig.json</code>) or a file declaring a <code>$schema</code> URL, the built-in JSON language server fetches the schema from the domain the editor or the file names (by default <code>json.schemastore.org</code> and the other hosts listed under <code>json.schemaDownload.trustedDomains</code>). What goes out is the schema URL, not the contents of your JSON file. You can turn this off with <code>json.schemaDownload.enable</code>.</li>
+<li><strong><code>package.json</code> package metadata</strong>: When you edit <code>package.json</code>, the built-in <code>npm</code> extension queries <code>registry.npmjs.org</code> for package names, descriptions, and latest versions to power completions and hover text, and when you hover a dependency inside a folder that contains <code>package.json</code>, it runs <code>npm view</code> against the configured <code>npm</code> registry (<code>registry.npmjs.org</code> by default) for the package under the cursor. What goes out is the dependency name or prefix being completed or inspected. Set <code>npm.fetchOnlinePackageInfo</code> to <code>false</code> and disable the built-in <code>npm</code> extension from the Extensions view if you want to stop both lookups.</li>
+<li><strong>TypeScript automatic type acquisition</strong>: When you open a JavaScript or TypeScript project, the TypeScript language server can install missing <code>@types/*</code> packages from <code>registry.npmjs.org</code> into the editor's local cache so completions work for third-party libraries. What goes out is the package names imported or listed in your project. You can turn this off with <code>js/ts.tsserver.automaticTypeAcquisition.enabled</code> (set to <code>false</code>) or <code>typescript.disableAutomaticTypeAcquisition</code> (set to <code>true</code>).</li>
+</ul>
+<p>You can set these on either the <strong>Remote</strong> or <strong>User</strong> tab in Settings (settings on the <strong>Remote</strong> tab are included in Android Backup; see <strong>Android Backup</strong> below).</p>
+<h3 id="signing-in-to-a-service-from-the-editor-user-initiated">Signing In to a Service From the Editor (User-Initiated)</h3>
+<p>If an extension asks you to sign in (to GitHub, for example), the app hands that extension's authorisation URL to your device's browser, and the sign-in happens there rather than inside the app. DexStudio never sees your password: it is typed into the provider's own page in the browser.</p>
+<p>What comes back is a single opaque value that the editor itself issued and is waiting for. The app reads the request number it names, the secret it carries and the address it returns to, and passes that address to the editor page without storing it or sending it anywhere. It is accepted only for a sign-in this app started: every sign-in carries a request number and a secret of its own, both minted by the editor, and the app records them when it opens the browser. A callback is delivered only if it names a recorded number, carries that sign-in's own secret, and arrives within ten minutes of the launch. The secret travels to the provider as part of the address the browser is sent to and comes back in the redirect, so a callback that carries it came back from the sign-in you started. One for a sign-in the app never launched is discarded however recently a browser was opened, so another app on your device cannot inject one at will. The secret is removed before the address is handed to the editor.</p>
+<p>Any tokens the editor keeps afterwards are stored locally in the app's private storage on your device.</p>
+<h3 id="github-copilot-chat-optional-toolchain-user-initiated">GitHub Copilot Chat (Optional Toolchain, User-Initiated)</h3>
+<p><strong>GitHub Copilot Chat</strong>, published by GitHub, is an optional on-demand toolchain. It is not part of the base app and is not offered in the first-run picker; until you install it on the Toolchains screen and restart DexStudio, the extension is not present on your device and the editor keeps its built-in AI chat features off by default.</p>
+<p>Once installed and enabled, the extension loads when the editor starts. It has no account to work against until you sign in to GitHub, which happens through the browser flow described above, and its features are unavailable until you do.</p>
+<p>That sign-in does not have to be one you made for the chat. When the Copilot Chat toolchain is installed, a GitHub session created for anything else in the editor, the built-in GitHub features for example, is available to GitHub Copilot Chat without a second prompt: the editor's product configuration lists it as trusted for GitHub accounts, and it appears as trusted, and cannot be unticked, in the editor's list of extensions with access to an account. So "signing in to GitHub" and "giving the chat an account" are the same act while the toolchain is installed.</p>
+<p>Once you are signed in and you use it, <strong>what you send goes to GitHub</strong>. That means the message you type and the material the extension decides to attach as context, which normally includes code from the file you are working in and can include other parts of the project. That exchange is between you and GitHub under GitHub's terms and privacy statement (https://docs.github.com/site-policy). It passes through the same on-device proxy described under Git Operations below, which tunnels the encrypted connection without reading it; DexStudio does not read it or keep a copy.</p>
+<p>You can remove the toolchain at any time on the Toolchains screen (restart DexStudio afterwards so the editor drops the extension), or turn it off without removing it via <strong>Disable AI Features</strong> on <strong>GitHub Copilot Chat</strong> in the Extensions view (or by setting <code>chat.disableAIFeatures</code> to <code>true</code>). The editor works without it.</p>
+<h3 id="codex-optional-toolchain-user-initiated">Codex (Optional Toolchain, User-Initiated)</h3>
+<p>The Codex toolchain installs OpenAI's Codex engine, the program behind the <code>codex</code> command. It is not part of the app until you choose it on the Toolchains screen, and it is not offered in the first-run picker.</p>
+<p>Once you sign in to OpenAI, or give it an API key, and you use it, <strong>what you send goes to OpenAI</strong>. That means the message you type and what the engine reads or runs on your behalf to answer it, which can include code from your project. That exchange is between you and OpenAI under OpenAI's terms and privacy policy (https://openai.com/policies). DexStudio does not read it or keep a copy.</p>
+<p>Before you have signed in, the engine already does one thing that was measured: on its first start it clones a public catalogue of plugins from <code>github.com/openai/plugins</code>, about 50 MB on disk. That request goes to GitHub, under GitHub's privacy policy, and carries none of your files. Whether it sends anything else before you sign in is not something we have established. Removing the toolchain on the Toolchains screen removes the engine.</p>
+<h3 id="git-operations-user-initiated">Git Operations (User-Initiated)</h3>
+<p>When you push, pull, clone or fetch, the bundled Git client reaches the remote you configured: GitHub, GitLab, a self-hosted server, whatever you named. The connection goes through a proxy that runs inside the app, on your device, at <code>127.0.0.1</code>. It exists because some bundled programs cannot look up a hostname on Android by themselves, so the lookup happens there instead. For an <code>https</code> remote it opens a tunnel and passes the encrypted bytes through without reading them; nothing leaves your device except the connection to the remote you named. DexStudio adds no destination of its own and keeps no record of where you push.</p>
+<h3 id="toolchain-downloads-user-initiated">Toolchain Downloads (User-Initiated)</h3>
+<p>Additional toolchains (the Ruby, Java 25 and C/C++ languages, the Codex engine, and GitHub Copilot Chat) can be downloaded on-demand. There are two delivery paths, and the app chooses between them at runtime by asking Android which package installed it:</p>
+<ul>
+<li><strong>Installed from the Google Play Store</strong> (the installing package is <code>com.android.vending</code>, or <code>com.google.android.feedback</code>, the name older versions of the Play Store install under): the toolchain arrives as a Google Play Asset Delivery pack, handled by the Google Play Store infrastructure. Google's privacy policy applies to Play Store interactions: https://policies.google.com/privacy.</li>
+<li><strong>Installed any other way</strong> -- a sideloaded APK, a debug build, <code>adb install</code> -- or when the installing package cannot be read at all: the app downloads a ZIP over HTTPS from this project's GitHub Releases (https://github.com/rmyndharis/VSCodroid/releases), following GitHub's redirect to its release-asset host. GitHub's privacy policy applies to that download.</li>
+</ul>
+<p>DexStudio does not collect any data during either process.</p>
+<h3 id="package-installation-user-initiated">Package Installation (User-Initiated)</h3>
+<p>When you run commands like <code>npm install</code> or <code>pip install</code> in the terminal, those package managers connect to their respective registries (npmjs.com, pypi.org, etc.) to download packages. This is standard developer tooling behavior and is entirely under your control.</p>
+<p><code>pip</code> is also pointed at a page this project publishes on GitHub Pages, one per Python and OpenSSL ABI (for the runtime this app bundles, https://rmyndharis.github.io/VSCodroid/wheels/3.14-openssl4/wheels.html), which lists prebuilt Android builds of a few packages that PyPI has none of, such as <code>numpy</code> and <code>psutil</code>. pip reads that page when it looks for a package to install, including when the Jupyter extension installs <code>ipykernel</code>, and downloads a listed package from this project's GitHub Releases. Nothing from your files or code is sent. Like every request pip makes, including those to pypi.org, GitHub receives your device's IP address and pip's User-Agent, which names the versions of pip, Python and OpenSSL, the Android version, and the processor architecture, plus the versions of setuptools and the Rust compiler when those are installed, and whether pip appears to be running on a continuous-integration service; GitHub's privacy policy applies to them. How to turn this off is in the user guide, under Python Packages Written in C.</p>
+<p>Some extensions you install carry a program of their own inside the extension package you install from Open VSX. The Claude Code extension, for example, brings its command line tool that way; DexStudio only starts the program for you. The extension's own privacy policy applies to it.</p>
+<p>An extension can also download its program from its own publisher when it first starts, as the Google Antigravity extension does with its engine. DexStudio holds back the extension's starts of that engine until you turn it on in Settings, because while the engine runs, other apps on your device can reach it on a local port and use the account you signed in to it with. Of those starts, the only one DexStudio lets through until then is the engine's version check, which runs the downloaded program with the single argument <code>--version</code> so the extension can confirm what it downloaded. The setting governs what an extension is allowed to start by a call that spells the engine out; it is not a barrier against a program or a task that is told what to run, which can start the engine whatever the setting says. The extension's own privacy policy applies to what it downloads and to what it sends.</p>
+<p>Programs you compile, install or write yourself run on your device, inside this app's own sandbox and with only this app's permissions, which include All files access if you have switched it on. DexStudio does not upload them, does not start them unless you do, and downloads no program of its own beyond the toolchains you pick (see Toolchain Downloads above).</p>
+<h3 id="ssh-connections-user-initiated">SSH Connections (User-Initiated)</h3>
+<p>If you use the bundled SSH client to connect to remote servers, those connections are initiated by you and go directly to the server you specify. DexStudio does not proxy, monitor, or log SSH connections.</p>
+<h3 id="internal-communication-localhost-only">Internal Communication (Localhost Only)</h3>
+<p>The VS Code editor UI communicates with the local server process over <code>localhost</code> (127.0.0.1). This traffic never leaves your device. The server listens on the loopback interface only, so nothing on your network can reach it, and almost every route requires a token held in the app’s private storage before it will answer a request.</p>
+<h2 id="running-a-command-in-termux-user-initiated">Running a Command in Termux (User-Initiated)</h2>
+<p>If the Termux app is installed and you use <strong>DexStudio: Run a Command in Termux</strong>, the program, the arguments and the directory you typed are handed to Termux on your device once you confirm them, and Termux runs the command as itself, with its own files and permissions. Termux sends back the command's output and exit status, which DexStudio shows you and keeps only in memory: neither the command nor its output is written to storage, logged or sent anywhere by DexStudio. Nothing is handed over without a permission you grant in an Android dialog and a setting you turn on inside Termux. What the command does once it runs, including any network access, is the command's and Termux's doing.</p>
+<h2 id="android-backup-on-by-default">Android Backup (On by Default)</h2>
+<p>DexStudio allows Android's own backup service, so <strong>one directory does leave the device</strong> if you have backup enabled in your Android settings: <code>~/.dexstudio/data/Machine</code>, which holds this device's machine-scoped editor settings (<code>settings.json</code>). That file is both what DexStudio writes there for the device and anything you change yourself on the editor's Settings tab labelled <strong>Remote [127.0.0.1:13337]</strong> (the port can differ on your device), and all of it is in the backup. Settings and keybindings you change on the <strong>User</strong> tab are stored by the editor inside the WebView and are not. Android uploads the backup to your Google account, not to us. We never see it.</p>
+<p>This is written as an allowlist, so everything not named above is excluded rather than the other way round. In particular these are <strong>not</strong> backed up:</p>
+<ul>
+<li>your SSH keys (<code>~/.ssh</code>) and the local server's connection token</li>
+<li>your projects and any folder you opened from device storage</li>
+<li>the bundled runtimes and any language toolchains you installed</li>
+<li>app preferences, deliberately: restoring those onto a device with empty storage would make the app believe setup had already run</li>
+</ul>
+<p>To turn it off entirely, use Android's own control: <strong>Settings → Google → Backup</strong>, or the per-app backup setting your device provides. It is Android's switch, not ours.</p>
+<h2 id="what-we-do-not-do">What We Do NOT Do</h2>
+<ul>
+<li>We do <strong>not</strong> collect analytics or usage statistics</li>
+<li>We do <strong>not</strong> send crash reports to any external service</li>
+<li>We do <strong>not</strong> use any third-party tracking SDKs</li>
+<li>We do <strong>not</strong> serve advertisements</li>
+<li>We do <strong>not</strong> collect device identifiers, IP addresses, or location data</li>
+<li>We do <strong>not</strong> use cookies for tracking purposes</li>
+<li>We do <strong>not</strong> share any data with third parties. Neither of the optional AI toolchains ships in the base app: if you install GitHub Copilot Chat from the Toolchains screen and sign in, it sends what you ask it and the code it attaches as context to GitHub; if you install the Codex toolchain and sign in, it sends what you ask it to OpenAI on the same terms. See the sections above</li>
+<li>We do <strong>not</strong> send Microsoft telemetry. To be exact about how: the telemetry code is still in the editor build, and it is switched off and given nowhere to report to. <code>telemetryOptIn</code> is false in the product configuration applied at build time, both <code>telemetryOptIn</code> and <code>enableTelemetry</code> are set false again at every start, and the built <code>product.json</code> carries no telemetry endpoint for it to reach. Disabled and unaddressed, rather than deleted</li>
+</ul>
+<h2 id="data-stored-on-your-device">Data Stored on Your Device</h2>
+<p>The following data is stored locally on your device:</p>
+<ul>
+<li><strong>Your project files</strong>: Stored in the app's private internal storage on a new install (which other apps cannot read and which Clear Data wipes), or in a folder you granted access to. An install that already kept its projects in the app's own area of shared storage (<code>Android/data/com.dexstudio/files/projects</code>) keeps them there; new installs no longer use that location because shared storage cannot hold the symbolic links that tools such as <code>npm install</code> write</li>
+<li><strong>Copies of folders you open from device storage</strong>: When you open a folder through the Android file picker, DexStudio does not edit it in place. It copies the folder into the app's own storage, works on that copy, and writes your changes back to the original. Closing a folder or revoking its permission retains the local copy and pending saves. You can remove an unused copy through the app; uninstalling or clearing app data also removes it. Nothing about the copy leaves the device (it is excluded from backup), but you should know it is made</li>
+<li><strong>Folders you open in place</strong>: With All files access switched on, a folder in your device storage can open by its path instead. Then there is no copy: the editor, the terminal and the extensions you install read and write the folder's own files, and can reach every other file on shared storage as well. Nothing is uploaded by this; the access only decides what on the device the app can read and change, and you can switch it off in Android's settings at any time</li>
+<li><strong>Editor settings and preferences</strong>: Stored locally as JSON configuration files</li>
+<li><strong>Installed extensions</strong>: Downloaded from Open VSX and stored locally</li>
+<li><strong>SSH keys</strong>: If you generate SSH keys using the built-in tool, they are stored in the app's private <code>~/.ssh/</code> directory. They never leave your device unless you explicitly copy or use them</li>
+<li><strong>Terminal history</strong>: Stored locally within the app</li>
+<li><strong>Extension data</strong>: Any data created by installed extensions is stored locally</li>
+</ul>
+<p>Uninstalling the app or clearing its data through Android Settings removes its private files and local copies of device folders. Original files in folders you granted access to remain in those folders.</p>
+<h2 id="third-party-services">Third-Party Services</h2>
+<p>DexStudio itself includes no third-party analytics, advertising, or tracking SDKs. The third-party services it integrates are:</p>
+<ul>
+<li><strong>GitHub Copilot Chat</strong>: Only if you install the optional GitHub Copilot Chat toolchain on the Toolchains screen. It is absent from the base app and has no account or chat until you install it, restart DexStudio, and sign in to GitHub. Once installed and enabled, it starts with the editor whether or not you are signed in, and whether it sends anything before you sign in is not something we have established. Once you have signed in and used it, what you ask and the code it attaches as context go to GitHub, under GitHub's terms and privacy statement. It can be removed on the Toolchains screen or turned off from the Extensions view (<strong>Disable AI Features</strong>).</li>
+<li><strong>OpenAI (Codex)</strong>: Only if you install the Codex toolchain. On its first start the engine clones a public plugin catalogue from <code>github.com/openai/plugins</code>, before you sign in; whether it sends anything else before then is not something we have established. Once you have signed in and used it, what you ask and what it reads or runs to answer go to OpenAI, under OpenAI's terms and privacy policy.</li>
+<li><strong>Google Play Asset Delivery</strong>: Used solely for downloading optional language toolchain packs on Play Store installs. This is a Google Play Store feature and is governed by Google's privacy policy.</li>
+<li><strong>GitHub Releases and GitHub Pages</strong>: Used for downloading those same toolchain packs on installs that did not come from the Play Store, and for the prebuilt Python packages <code>pip</code> is pointed at (see <strong>Package Installation</strong>). Governed by GitHub's privacy policy.</li>
+</ul>
+<p>Extensions you install from Open VSX are third-party software. Each extension may have its own privacy practices. We recommend reviewing extension descriptions and privacy information before installing them.</p>
+<h2 id="childrens-privacy">Children's Privacy</h2>
+<p>DexStudio is a software development tool intended for developers. It is not directed at children under the age of 13. We do not knowingly collect any information from children. Since DexStudio collects no data from any user, there is no risk of children's data being collected.</p>
+<h2 id="data-security">Data Security</h2>
+<p>Because DexStudio does not collect or transmit user data, there is no central database or server to secure. Your files and settings are protected by Android's app sandboxing, which prevents other apps from accessing DexStudio's private storage. We recommend using your device's built-in security features (screen lock, encryption) to protect your data.</p>
+<h2 id="changes-to-this-policy">Changes to This Policy</h2>
+<p>If we make changes to this privacy policy, we will update the "Last Updated" date at the top of this document. Material changes will be noted in the app's release notes. The current version of this policy is always available at our GitHub repository.</p>
+<h2 id="your-rights">Your Rights</h2>
+<p>Since DexStudio does not collect any personal data, there is no personal data to access, correct, delete, or port. If you want to remove all app data from your device, you can uninstall the app or clear its data through Android Settings &gt; Apps &gt; DexStudio &gt; Clear Data.</p>
+<h2 id="open-source">Open Source</h2>
+<p>DexStudio is open source software. You can review the complete source code to verify our privacy practices at:
+https://github.com/gestontech/DexStudio</p>
+<h2 id="contact">Contact</h2>
+<p>If you have questions about this privacy policy, please contact us at:</p>
+<ul>
+<li><strong>GitHub Issues</strong>: https://github.com/gestontech/DexStudio/issues</li>
+</ul>
+<hr />
+<p><em>DexStudio is built from the MIT-licensed Code - OSS source code. It is not affiliated with or endorsed by Microsoft Corporation. "Visual Studio Code" and "VS Code" are trademarks of Microsoft Corporation.</em></p>
+      </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="./">
+          <img src="assets/dexstudio.png" alt="" width="128" height="128">
+          DexStudio
+        </a>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="guide.html">User guide</a>
+        <a href="privacy-policy.html">Privacy policy</a>
+        <a href="https://github.com/gestontech/DexStudio">Source <span class="stars" hidden><span data-live="stars"></span><span class="sr"> stars</span></span></a>
+        <a href="changelog.html">Release notes</a>
+        <a href="https://github.com/gestontech/DexStudio/actions">Downloads</a>
+        <a href="https://github.com/gestontech/DexStudio/issues">Report an issue</a>
+      </nav>
+    </div>
+    <p class="disclaimer">
+      DexStudio is not affiliated with or endorsed by Microsoft Corporation.
+      "Visual Studio Code" and "VS Code" are trademarks of Microsoft. Built from
+      the MIT-licensed Code&nbsp;-&nbsp;OSS source code, and using the Open VSX
+      extension registry rather than the Microsoft Marketplace.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

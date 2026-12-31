@@ -40,8 +40,8 @@
   --text: #e6eaf0;
   --text-dim: #a2acba;
   --text-faint: var(--text-dim);
-  --accent: #4da3ff;
-  --accent-hover: #7bbcff;
+  --accent: #8b93ff;
+  --accent-hover: #aab0ff;
   --code-bg: #11161c;
   --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 30%);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 50%), 0 24px 48px rgb(0 0 0 / 45%);
@@ -56,7 +56,7 @@
   --ink-dim: var(--text-dim);
 
   /* The blue of the logo as a ground, the same for every reader. */
-  --brand: #0a63c9;
+  --brand: #4f46e5;
   /* Android green, for the one mark that says the project is live. */
   --signal: #3ddc84;
 
@@ -85,8 +85,8 @@
     --text: #16191d;
     --text-dim: #5a626c;
     --text-faint: var(--text-dim);
-    --accent: #0a63c9;
-    --accent-hover: #084d9e;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
     --code-bg: #f2f4f7;
     --shadow: 0 1px 2px rgb(16 25 40 / 6%), 0 8px 24px rgb(16 25 40 / 6%);
     --shadow-lift: 0 2px 4px rgb(16 25 40 / 8%), 0 24px 48px rgb(16 25 40 / 12%);

@@ -204,7 +204,7 @@ Because DexStudio does not collect or transmit user data, there is no central da
 
 ## Changes to This Policy
 
-If we make changes to this privacy policy, we will update the "Last Updated" date at the top of this document. Material changes will be noted in the app's release notes on the Google Play Store. The current version of this policy is always available at our GitHub repository and on the Google Play Store listing.
+If we make changes to this privacy policy, we will update the "Last Updated" date at the top of this document. Material changes will be noted in the app's release notes. The current version of this policy is always available at our GitHub repository.
 
 ## Your Rights
 
@@ -213,14 +213,13 @@ Since DexStudio does not collect any personal data, there is no personal data to
 ## Open Source
 
 DexStudio is open source software. You can review the complete source code to verify our privacy practices at:
-https://github.com/rmyndharis/VSCodroid
+https://github.com/gestontech/DexStudio
 
 ## Contact
 
 If you have questions about this privacy policy, please contact us at:
 
-- **Email**: yudhi@rmyndharis.com
-- **GitHub Issues**: https://github.com/rmyndharis/VSCodroid/issues
+- **GitHub Issues**: https://github.com/gestontech/DexStudio/issues
 
 ---
 

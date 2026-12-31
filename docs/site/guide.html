@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>User guide | DexStudio</title>
+<meta name="description" content="How to use DexStudio: the editor, the terminal, extensions, Git and SSH, on-demand toolchains, and what Android does not allow.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0e1116">
+<link rel="icon" href="assets/dexstudio.png" type="image/png">
+<link rel="preload" href="assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <img src="assets/dexstudio.png" alt="" width="128" height="128">
+      DexStudio
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="guide.html" aria-current="page">User guide</a>
+      <a href="privacy-policy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="doc">
+  <div class="wrap doc-layout">
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ul>
+          <li><a href="#first-launch">First Launch</a></li>
+          <li><a href="#editor-basics">Editor Basics</a></li>
+          <li><a href="#terminal">Terminal</a></li>
+          <li><a href="#extensions">Extensions</a></li>
+          <li><a href="#ssh-and-git">SSH and Git</a></li>
+          <li><a href="#web-development">Web Development</a></li>
+          <li><a href="#running-and-debugging">Running and Debugging</a></li>
+          <li><a href="#on-demand-toolchains">On-demand Toolchains</a></li>
+          <li><a href="#tips-and-tricks">Tips and Tricks</a></li>
+          <li><a href="#known-limitations">Known Limitations</a></li>
+          <li><a href="#troubleshooting">Troubleshooting</a></li>
+        </ul>
+      </nav>
+      <article class="content">
+        <h1>User guide</h1>
+<p>A practical guide to using DexStudio, the full VS Code IDE running natively on your Android device.</p>
+<hr />
+<h2 id="first-launch">First Launch</h2>
+<h3 id="what-happens-on-first-open">What Happens on First Open</h3>
+<ol>
+<li><strong>Install</strong>. Download the APK from <a href="https://github.com/gestontech/DexStudio/actions">GitHub Actions</a>. The core download is roughly 155 MB (the APK on GitHub Releases is 159 MB), and you need about 487 MB free for the extraction that follows.</li>
+<li><strong>Binary extraction</strong>. On first launch, DexStudio extracts bundled tools (Node.js, Python, Git, Bash, and others) to internal storage. About 353 MB of files are unpacked, one file at a time behind a progress bar, so allow minutes rather than seconds on a slower device. They occupy more than that on disk, because the filesystem allocates every file and directory in whole blocks, and setup counts that allocation and adds a small margin: the ~487 MB above is what it insists on having free before it will start. It happens on the first launch and again after every app update or reinstall, because extraction follows the installed package's version and update timestamp rather than only what is already unpacked. An update needs far less free space than a fresh install (the app credits what it already holds, so roughly 168 MB for a complete tree rather than 487 MB), and skips files whose on-disk SHA-256 matches the packaged digest manifest, rewriting only new, changed, or damaged files. A first run that is interrupted and retried with the same installed package also avoids starting over: files already the right size are left alone.</li>
+<li><strong>Language Picker</strong>. A prompt asks "What do you code in?" with options for Ruby, Java and C/C++. It comes back at each launch until you answer it with Continue or Skip (a Continue that chose something counts once its downloads have ended, so if the app ends before they finish, the picker comes back at the next launch), and your answer is not final: touch and hold the app icon and pick <strong>Manage toolchains</strong> to add or remove them later. Whatever you select downloads there on the setup screen, one at a time; a download that fails is skipped and the rest continue. Skip goes straight to the editor.</li>
+<li><strong>Ready</strong>. The VS Code editor loads with terminal, file explorer, and all bundled tools available immediately.</li>
+</ol>
+<h3 id="default-file-locations">Default File Locations</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Projects folder</td>
+<td><code>~/projects/</code></td>
+</tr>
+<tr>
+<td>Extensions and editor data</td>
+<td><code>~/.dexstudio/</code></td>
+</tr>
+<tr>
+<td>Settings on the <strong>Remote</strong> tab of Settings</td>
+<td><code>~/.dexstudio/data/Machine/settings.json</code></td>
+</tr>
+<tr>
+<td>Settings and keybindings on the <strong>User</strong> tab</td>
+<td>Inside the WebView's storage, not a file</td>
+</tr>
+<tr>
+<td>SSH keys</td>
+<td><code>~/.ssh/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>All files are stored in the app's private sandbox. No root access is required.</p>
+<hr />
+<h2 id="editor-basics">Editor Basics</h2>
+<p>DexStudio is VS Code. If you have used VS Code on desktop, everything works the same way.</p>
+<h3 id="opening-files-and-folders">Opening Files and Folders</h3>
+<ul>
+<li><strong>File &gt; Open Folder</strong>, Ctrl+K Ctrl+O and the Explorer's Open Folder button ask
+  whether the folder is <strong>On the device</strong> or <strong>In the app's storage</strong>. Choose the
+  second for projects inside the app: it opens a dialog that takes a path.
+  Typing a path such as <code>/storage/emulated/0/...</code> or <code>/sdcard/...</code> into that
+  dialog reaches Documents, Downloads or an SD card, but unless you have given
+  DexStudio All files access (see <strong>Open a device folder in place</strong> below),
+  Android shows it the folders there and hides every file another app saved in
+  them. Such a folder opens with its subfolders and none of those files; the
+  editor then says so in a dialog, once per folder each time its server starts
+  rather than on every reload, and offers the route below and the access.
+  Android 10 is stricter and denies the listing outright, so there the dialog
+  says the folder does not exist and offers to create it: use one of the two.</li>
+<li>For a folder anywhere else on the device, choose <strong>On the device</strong> in that
+  question, or run <strong>DexStudio: Open Folder from Device</strong>: tap the remote
+  indicator at the left end of the status bar, tap the button in the empty
+  Explorer, or use the Command Palette. It opens Android's folder picker; pick
+  the folder and allow access, and the files other apps saved in it show as
+  well, apart from what the copy below leaves out. Android
+  grants access one folder at a time, and not to the top of the storage or of an
+  SD card, nor to the Download or Android folder itself, so pick a folder inside
+  those. Nothing in <code>Android/data</code>, <code>Android/obb</code> or <code>Android/sandbox</code> can be
+  granted, since Android keeps each app's folder there to that app. Android 10
+  is the exception: its picker also offers the top of the storage and the
+  Download folder. Pick a project folder there as well, because the folder you
+  grant is copied into the app. A USB drive
+  can be granted whole. <strong>DexStudio: Open Recent Folder</strong>, in the same menu,
+  lists the folders you have granted, with <strong>Browse device...</strong> at the end to
+  add another.</li>
+<li><strong>Open a device folder in place.</strong> A device folder can also open as itself,
+  by its path, with no copy. Run <strong>DexStudio: Allow All Files Access</strong>, read
+  what it says, and switch the access on in the Android screen that follows; on
+  Android 10, which has no such switch, answer Android's question about files
+  instead (once that question has been refused for good, the command opens the
+  app's page in Android's settings: allow Storage under Permissions there). The app works without the access, and you can switch it off again
+  under Android's Settings &gt; Apps &gt; Special app access &gt; All files access.
+  With it, <strong>Open Folder from Device</strong> asks how the folder should open:
+  <strong>Open in Place</strong> starts a dialog at the top of the device storage, where you
+  pick or type the folder, and <strong>Open a Copy</strong> is the picker described above.
+  A folder open in place is the one other apps see. Nothing is copied when it
+  opens, <code>.git</code>, <code>node_modules</code> and large files are all there, and a change
+  another app makes shows in the Explorer within seconds. With the access on,
+  the editor, the terminal and every extension can read and change any file on
+  shared storage, not only the folder that is open. Shared storage has limits
+  of its own, which a copy inside the app does not have:</li>
+<li>A program or script in the folder cannot be started by its path:
+    <code>./gradlew</code> answers <code>Permission denied</code>. Start it through its interpreter,
+    as in <code>sh gradlew</code> or <code>bash build.sh</code>.</li>
+<li>It cannot hold symbolic links, so <code>npm install</code> stops with
+    <code>EACCES ... symlink</code> for a package that brings a command; install with
+    <code>npm install --no-bin-links</code>.</li>
+<li>File modes are not kept, and names that differ only in case are one name.</li>
+<li>Git asks once whether the repository is safe, because Android reports the
+    folder as owned by someone else. In Source Control choose
+    <strong>Manage Unsafe Repositories</strong> and pick it, or run the
+    <code>git config --global --add safe.directory</code> line that git prints in a
+    terminal.</li>
+<li><code>Android/data</code>, <code>Android/obb</code> and <code>Android/sandbox</code> stay closed: Android
+    keeps each app's folder there to that app, with or without the access.</li>
+<li>A device folder opened through the picker is edited as a copy inside the app.
+  The copy is read from the
+  device when you open the folder, and each save is written back to the device
+  as you make it. It leaves out files the device folder reports as over 50 MiB,
+  and the directories <code>.git</code>, <code>node_modules</code>, <code>.gradle</code>, <code>.idea</code>, <code>venv</code>,
+  <code>.venv</code>, <code>.env</code> and <code>__pycache__</code> are neither read in nor written back, so a
+  git repository opened this way has no history here, and a virtual environment
+  made in the folder stays inside the app. Changes another app makes while the
+  folder is open do not reach the editor until you open the folder again. If you
+  save a file that another app changed since you opened the folder or last saved
+  that file, the other app's version is normally kept beside yours as
+  <code>&lt;name&gt;.device-&lt;time&gt;</code>, in the editor and in the device folder (the name is
+  cut first when it is too long to take the suffix). The check goes
+  beyond the time and size the device folder reports: before replacing an
+  existing device file, DexStudio reads its bytes and compares them with the
+  version it last read or delivered. This also protects edits that keep the
+  same time and size, including folders that report no times. If that comparison
+  cannot finish, the save waits inside DexStudio. It checks up to 64 MB per opening
+  of retained local copies and reads the corresponding provider bytes before
+  recording them as synchronized. A folder that
+  reports no times cannot say which copy is newer when yours and the device
+  folder's differ as you open it, as when another app changed a file you saved
+  there in an earlier session: the editor keeps showing your version, and your
+  next save of the file keeps the other app's beside it. If the device folder's
+  version cannot be copied, as can happen in a network folder while it is
+  offline even when no other app changed the file, or when the device folder
+  reports that version as over 50 MiB, your save stays inside DexStudio and a
+  notice says so. While the folder is open DexStudio tries the save again by
+  itself, at least every five minutes, and it goes through, without a second
+  notice, once that version can be read or copied. If the folder reports file
+  times, opening it again tries the save too; if that version cannot be read or
+  copied then either, saves of the file wait inside DexStudio until an open can.
+  If it reports none, opening it again leaves both versions as they are, as
+  above: DexStudio goes on trying the save, and after DexStudio restarts, your
+  next save of the file sends it. Renaming the folder that holds the file, in
+  the editor, takes the save along: DexStudio tries it at once under the new
+  name and, while that version still cannot be read or copied, goes on trying
+  it there. In either kind of folder, an open that finds that version reported
+  as over 50 MiB keeps saves of the file inside DexStudio until an open finds it
+  smaller.
+  A save or a new file that the device folder refuses, that runs out of room on
+  the device part way through, or that cannot be sent because the device folder
+  is offline, stays inside DexStudio with a notice and is tried again the same
+  way, and goes through without a second notice once the device folder takes it.
+  When several files fail together, one notice names the first and counts the
+  others.
+  When a file and a folder share a name, one on the device and one in the editor,
+  for example after you delete a folder in the Explorer that the device folder
+  kept because it holds files you never had here, and make a file of the same
+  name, the device's keeps the name and
+  yours is kept beside it as <code>&lt;name&gt;.local-&lt;time&gt;</code> (the name is cut first when it
+  is too long to take the suffix), in the editor and in the device folder, the
+  next time you open the folder. Until then a notice says the
+  file exists only inside DexStudio. A file in the editor that you have not changed
+  since DexStudio copied it, where the device now holds a folder, is not kept: the
+  folder replaces it; one that DexStudio cannot tell from such a copy is kept
+  beside the folder in the editor only, with a notice, until you save it again.
+  If you open a folder again while a large
+  save to it is still being written, the open does not wait for it: it says
+  the folder is still syncing, saving carries on, and your later saves wait up
+  to two minutes and are sent after that one.</li>
+<li>Two device folders on the same provider take turns writing, for example a
+  folder you closed a moment ago and the one you opened next. While one is
+  still saving, a save in the other is held back and retried on its own, and a
+  delete, a new file or a rename there waits up to ten seconds for the first
+  folder to finish. If that folder is still writing after that, it is not done
+  and a notice says so: repeat a new file or a rename once the first folder has
+  finished, and delete a deleted file again after the next open of the folder,
+  which brings it back.</li>
+<li>A file of a device folder that you delete in the editor is deleted in the
+  device folder too, unless the device folder's version is one DexStudio has not
+  read: another app may have changed it since you opened the folder or last
+  saved the file, or opening the folder could not read it. Deletion requires
+  the provider bytes to match the version DexStudio last read or delivered,
+  even when its size and timestamp are unchanged. An unavailable read keeps
+  the provider file. Such a file is kept in the device folder, and so is a folder holding
+  it, or holding a file another app added since you opened the folder, that you
+  delete from the terminal; a notice says so, and the file comes
+  back into the editor the next time you open the folder. A folder you delete in
+  the Explorer is deleted in the device folder a moment later, under the same
+  conditions: DexStudio waits that moment to see whether the folder is being
+  renamed. When DexStudio falls behind a large burst of changes, as a branch
+  switch or deleting thousands of files can make it, it compares its copy with
+  the device folder and sends what it missed, deletions included; where it
+  cannot, a notice says some changes may reach the device folder only when you
+  open it again. A file you delete in the copy while the folder is closed is not
+  deleted in the device folder: it is copied in again the next time you open the
+  folder.</li>
+<li>If opening a folder cannot list it or one of its subdirectories, saves and
+  deletes of existing device documents under that directory are held back.
+  Your edits stay inside DexStudio until you reopen the folder successfully
+  and save again; the unread device version is kept.</li>
+<li>A file that only DexStudio's copy of a device folder holds, such as one made in
+  the terminal while the folder was closed, is put in the device folder the next
+  time you open it. Where DexStudio cannot tell such a file from one deleted in
+  the device folder, it keeps the file inside DexStudio rather than put a deleted
+  file back, and a notice names the file, or the first of them and how many.
+  That happens when its record of the folder is missing (for a file in a
+  subdirectory that opening cannot list, at the first opening that can), and while a folder
+  that has been empty at every opening still is, for a file older than the last
+  opening (as <code>unzip</code> or <code>cp -p</code> leave its time). It also happens once after
+  an update from DexStudio 1.10.1 or earlier: when a folder is opened for the
+  first time since (or, if that opening cannot list the whole folder, the first
+  time it can), a file that exists only in DexStudio's copy, that has not changed
+  since DexStudio last opened the folder or last sent a save to it, and that the
+  device folder does not list is kept inside DexStudio, not sent, because it may
+  be a document someone deleted on the device. A file whose save or creation in
+  the editor did not finish is sent. Save a kept file again in the editor to
+  send it. In a folder with more than about 2,000 subfolders (not counting
+  folders such as <code>.git</code> and <code>node_modules</code>, which stay inside DexStudio), a
+  save in the subfolders furthest down is sent at the next opening, not at once,
+  and a notice says so.</li>
+<li>A folder that only DexStudio's copy holds, empty or not, such as one made in
+  the Explorer just before DexStudio stopped, is made in the device folder at
+  the next opening. A folder renamed in the copy while DexStudio was not running
+  is renamed in the device folder with what it holds, also when every file in it
+  changed or it holds only empty folders. DexStudio tells these from a folder
+  that another app deleted by a mark it writes on each folder of the copy that
+  the device holds (a file attribute, <code>user.dexstudio.folder</code>), so this needs
+  the app's own storage to keep file attributes, and the first opening after an
+  update only writes the marks. Where a folder has no mark, the earlier rule
+  holds: a rename
+  is recognised by a file in the folder that DexStudio copied from the device,
+  and what the device folder keeps under the old name stays there, with a
+  notice.</li>
+<li>Device-folder copies stay inside DexStudio after their folder permission is
+  removed. Use <strong>DexStudio: Manage Device Folder Storage</strong> to see and remove them.
+  Copies may contain files that never reached the device folder. Save anything
+  needed elsewhere and stop terminals or other work using the copy before removal.
+  Removing a copy asks for confirmation in the editor and in Android. A copy used
+  in the current session remains protected until DexStudio restarts.</li>
+<li>The Explorer and the title bar show a device folder under its own name. A
+  folder opened in an earlier version is shown under a twelve-character code
+  such as <code>8e440ff38c8e</code>, the name of its copy, and offers to reopen under its
+  own name. While a file has unsaved changes or a terminal is open, <strong>Reopen</strong>
+  asks you to save or close them first, since they would stay with the code;
+  the files that were open come back with the folder. <strong>Don't Ask Again</strong> keeps
+  the code for that folder.</li>
+<li>A <code>.code-workspace</code> file opens as a multi-root workspace: open the file and
+  choose <strong>Open Workspace</strong>. On a device folder its roots have to sit inside the
+  folder you granted, because nothing outside a granted folder is reachable. Only
+  one device folder is synced back to the device at a time: the one that holds
+  the workspace file or, for a workspace file kept elsewhere, the first one it
+  lists. If a workspace spans more than one copied device folder, DexStudio shows
+  a notice and edits in the other folders stay inside DexStudio until you open
+  those folders directly.</li>
+<li>Create new files with <strong>Ctrl+N</strong> or by right-clicking in the Explorer.</li>
+<li>The default workspace is <code>~/projects/</code>. Create subdirectories there for each project.</li>
+</ul>
+<h3 id="trusting-a-folder">Trusting a Folder</h3>
+<p>When you open a folder you have not trusted, DexStudio asks first. Opening a folder
+runs code from the files inside it, such as the editor and linter configuration of a project, and
+the editor does it without a prompt of its own, so the question comes first and names the folder.
+<strong>Trust and open</strong> opens it and remembers your answer for that folder and everything inside it.
+<strong>Cancel</strong>, Back or a tap outside the question opens the empty window instead and remembers
+nothing about the folder, so it asks again the next time.</p>
+<ul>
+<li>Everything you had open before the update that added the question opens without asking: the
+  folders directly under <code>~/projects/</code>, the device folders you opened and the folder that was open
+  last. A folder made in <code>~/projects/</code> afterwards, a repository you clone in the terminal for one,
+  asks the first time you open it, and so does a link in <code>~/projects/</code> to a folder elsewhere.</li>
+<li><code>~/projects/</code> is trusted itself, but opening it opens every folder in it and runs the
+  configuration files that sit directly in it, so it asks first while it holds a folder you have
+  not trusted, or a link to one, or such a file you have not trusted, and names them; <strong>Trust and
+  open</strong> trusts each of them. So does <code>~</code>, your home folder, whose <code>projects</code> link leads there. One
+  question names at most 20 things (folders, files and links together), and it asks about the rest
+  once you trust those. A folder that holds <code>~/projects/</code>, such as the app's files folder, which a
+  link or a workspace can lead to, opens everything in <code>~/projects/</code> too, so it asks about the same
+  folders and files, and a link to it does as well. Trusting it is remembered for that folder only.</li>
+<li>The files are the ones the linter, the formatter, Tailwind CSS, Git and Python load from a folder:
+  <code>eslint.config.*</code>, <code>.eslintrc*</code>, <code>prettier.config.*</code>, <code>.prettierrc*</code>, <code>package.yaml</code>,
+  <code>tailwind.config.*</code>, <code>postcss.config.*</code>, <code>.pnp.js</code>, <code>.pnp.cjs</code>, <code>pyproject.toml</code>, <code>setup.cfg</code>,
+  <code>tox.ini</code>, <code>pytest.ini</code>, <code>.env</code>, a <code>.git</code> that is a file, and <code>settings.json</code>, <code>tasks.json</code> and
+  <code>launch.json</code> in a <code>.vscode</code> folder. A <code>package.json</code> is one of them when it configures ESLint or
+  Prettier, and a stylesheet when Tailwind CSS works from it. They are asked about as one item and
+  trusted as they are now, so changing one asks again the next time the editor loads.
+  <code>.editorconfig</code> and <code>.vscode/extensions.json</code> hold no code and are not asked about. The files
+  inside the folders of <code>~/projects/</code> belong to those folders.</li>
+<li>The linter, the formatter and Python also use such a file, and installed packages (a <code>node_modules</code>
+  folder), from the folders above the one you open. The question names each one there that you have
+  not trusted, by its path. <strong>Trust and open</strong> trusts that file as it is now, or that <code>node_modules</code>
+  folder, and nothing else beside it. One that arrives above a folder that is open, such as a file
+  your browser downloads, makes the editor reload and ask when you come back to it.</li>
+<li>A link inside a folder asks too when it leads out of the folder to a place you have not trusted,
+  because the editor opens what is behind the link as part of the folder: a link to a folder, or a
+  link named like one of the files above. The question names the link by its path in the folder
+  and the place it leads to (<code>app/vendor -&gt; /storage/emulated/0/Download</code>), and <strong>Trust and open</strong>
+  trusts that link as it is: the place it leads to, and not the folders inside that place, which
+  ask for themselves. A link that leads inside the folder or to a place you trusted does not ask.
+  The links are looked for in the folder's own subfolders, never behind a link, and not in the
+  folders that hold dependencies, caches and virtual environments (<code>node_modules</code>, <code>.git</code>, <code>venv</code>
+  and the like). A folder with more than 10,000 entries outside those, one nested deeper than 32
+  levels, or one with a subfolder DexStudio cannot read, is named as a folder whose links could not
+  be checked, and <strong>Trust and open</strong> accepts it as it is. Opening <code>~/projects/</code>, or a folder that
+  holds it or links to it, looks through its folders together, up to 30,000 entries, and names the
+  folders it had no room left for in the same way. This includes folders you trusted earlier, which
+  ask once if they hold such a link.</li>
+<li>A folder or a configuration file that arrives in <code>~/projects/</code> while it is open, such as a
+  repository you clone in the terminal or a folder you make in the Explorer, makes the editor reload
+  and ask about it. So does one that arrives while <code>~</code>, or a workspace that lists <code>~/projects/</code>, is
+  open. A file there that you edit in place, or a link you add inside a folder while it is open, asks
+  the next time the editor loads. While you are typing in an editor, the reload waits until you
+  pause for two seconds; after a minute of typing without a pause it asks whether to leave the page,
+  and if you stay it asks about the folder the next time the editor loads.</li>
+<li>A device folder is asked about right after you pick it, before anything is copied, so Cancel
+  leaves no copy of it and leaves the editor as it was.</li>
+<li>A <code>.code-workspace</code> file asks about the folders it opens as well: the question names the ones you
+  have not trusted yet, and <strong>Trust and open</strong> trusts the file and each of them. A workspace file
+  that DexStudio cannot read is not opened, because what it opens cannot be checked.</li>
+<li>A folder you add to a workspace that is already open (Add Folder to Workspace, an extension, or
+  an edit of the workspace file) is asked about too: if you have not trusted it, the editor reloads
+  and asks before the folder opens. <strong>Cancel</strong> opens the empty window and takes the folder back out
+  of the workspace, so the workspace opens as it was the next time.</li>
+<li>A trusted folder still runs its own configuration: the question is whether to open the folder at
+  all.</li>
+<li>To take a trust back, run <strong>DexStudio: Manage Trusted Folders</strong> from the Command Palette, check
+  the folders to forget and tap <strong>Forget</strong>. A device folder is listed by its own name while
+  DexStudio still has access to it, and otherwise by the name of its copy. The configuration files
+  of <code>~/projects/</code> are listed as <strong>~/projects (configuration files)</strong> over their names, a folder
+  you accepted with its links not checked as its name followed by <strong>(links not checked)</strong>, the
+  place a link led to that you trusted as that place, and a file or a <code>node_modules</code> folder that you
+  trusted on its own by its name and path. A folder that is open stays open, and it asks
+  again the next time it is opened; so do the folders inside it, unless they were trusted on their
+  own. A folder inside a listed one is not listed itself, because the outer folder's trust covers
+  it; it is listed once that folder is forgotten. <code>~/projects/</code> itself is not listed: it is trusted
+  as itself, and asks only about the folders, files and links in it.</li>
+<li>A file you open on its own, a README for one, asks when something you have not trusted would run
+  for it: one of the files above or a <code>node_modules</code> folder, in its folder or a folder above it, and,
+  with no folder open, the Git repository or the Python project it is in. <strong>Trust and open</strong> trusts
+  what the question names. <strong>Open without extensions</strong>, Back or a tap outside the question trusts
+  nothing: you can read, edit and save the file, no extension sees it, and it asks again when you
+  close it and open it again. A notebook needs its extension, so it does not open until you trust
+  what is around it; <strong>Try Again</strong> in its place asks again.</li>
+</ul>
+<h3 id="tabs">Tabs</h3>
+<ul>
+<li>Open files appear as tabs at the top of the editor.</li>
+<li><strong>Ctrl+W</strong> closes the current tab.</li>
+<li><strong>Ctrl+Tab</strong> switches between open tabs.</li>
+<li>Drag tabs to reorder them.</li>
+</ul>
+<h3 id="command-palette">Command Palette</h3>
+<p>The Command Palette is the fastest way to access any feature. Open it with <strong>Ctrl+Shift+P</strong> and start typing what you want to do.</p>
+<p>Common commands:</p>
+<ul>
+<li><code>Format Document</code>: auto-format the current file</li>
+<li><code>Change Language Mode</code>: set syntax highlighting for a file</li>
+<li><code>Preferences: Open Settings (UI)</code>: open the settings editor</li>
+<li><code>Preferences: Open Keyboard Shortcuts</code>: view and customize shortcuts</li>
+</ul>
+<h3 id="settings">Settings</h3>
+<p>Open the Command Palette (<strong>Ctrl+Shift+P</strong>) and run <code>Preferences: Open Settings (UI)</code>.
+Settings you change on the <strong>User</strong> tab, the one Settings opens on, are kept by
+the editor inside the WebView's storage, not in a file. The tab labelled <strong>Remote
+[127.0.0.1:13337]</strong> (the port can differ on your device) edits
+<code>~/.dexstudio/data/Machine/settings.json</code>, the file DexStudio writes its own
+settings into. Key defaults:</p>
+<ul>
+<li>Word wrap is on, in the editor and in the diff editor.</li>
+<li>Enter accepts an editor suggestion only when it changes the text (<code>editor.acceptSuggestionOnEnter</code> is <code>smart</code>), so pressing Enter after a word already in the file starts a new line.</li>
+<li>Git path is preconfigured to the bundled Git binary.</li>
+<li>The terminal profile points to the bundled Bash.</li>
+</ul>
+<p>To edit settings as JSON, use the Command Palette: <code>Preferences: Open User Settings (JSON)</code>.</p>
+<h3 id="text-size">Text Size</h3>
+<p><strong>DexStudio: UI Scale</strong>, in the Command Palette, sets the size of the whole interface: the side bar, tabs, menus, status bar, panels and editor together. It offers 100%, 110%, 125% and 150%, but only the sizes that keep the page at least 320 CSS pixels wide, so most phones go up to 110% or 125% and tablets to 150%. The room is checked against the screen when you choose a size and when the page loads, not when the window is resized, so entering split-screen at a large size can leave the page narrower than that until you choose a smaller one. The side bar closing by itself on a small screen goes by the screen's size and does not follow this size; set <code>dexstudio.layout.autoHideSideBar</code> to <code>on</code> to have it close at any size. The size is kept when the window reloads and when the app restarts. A size that does not take effect on your device is put back to 100%, and the command says so when you pick it.</p>
+<p>To change the text in one place only, use the <code>editor.fontSize</code> and <code>terminal.integrated.fontSize</code> settings, which are remembered. <strong>Increase Editor Font Size</strong> in the Command Palette also works, but it is not bound to a key and it resets when the window reloads.</p>
+<p>Android's Font size setting does not reach the editor's interface. Its Display size setting does, and it enlarges every app on the device.</p>
+<h3 id="extra-key-row">Extra Key Row</h3>
+<p>When the soft keyboard is visible, a row of extra keys appears above it. Swipe it
+left or right to change page; the dots underneath show how many pages there are
+and which one you are on.</p>
+<p>One exception, and it is deliberate: the row takes its height out of the page
+rather than covering it, so where the keyboard leaves almost nothing behind, the
+row stands down instead of taking the last of it. That is landscape on a phone,
+where the keyboard alone can be two thirds of the screen. For the same reason the
+title bar and the status bar are put away there, which leaves the editor four lines
+instead of one. An open panel, such as the terminal, steps aside there too while the
+editor has the focus, and stays when you tap into it to type. Turn back to portrait,
+or put the keyboard away, and they all return along with the row.</p>
+<p>To hide the row altogether, for example while typing on a hardware keyboard, tap
+the remote indicator at the left end of the status bar and choose
+<strong>DexStudio: Toggle Extra Key Row</strong>, or run it from the Command Palette. The row
+stays hidden, across restarts, until you run the command again.</p>
+<p>The row also steps away by itself once you type a character on a hardware keyboard,
+and comes back when a finger leaves the screen: a tap on the editor or the end of a
+scroll. Running the command above does not bring it back at once: the first run
+hides the row until you run it again, and the second shows it. A mouse click or a
+touchpad does not bring it back, and nothing typed on the soft keyboard or on the
+row takes it away. If the hardware keyboard is disconnected the row comes back at
+once.</p>
+<p>How many pages there are depends on how wide your phone is. The row divides its width
+evenly among the keys on a page, so on a narrower screen it carries fewer keys per
+page and spreads them over more: six pages on a 411dp phone and wider, seven at
+360dp, nine at 320dp. The keys and their order never change, only where the page
+breaks fall, and the quick actions sit at the end on a single page from 360dp up
+(or split evenly 4 and 3 on a 320dp screen).
+The tables below are the six-page layout; on a narrower phone read pages 1 to 5
+as one list that is cut in more places.</p>
+<p><strong>Page 1, essential coding keys:</strong></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tab</strong></td>
+<td>Indentation, accept autocomplete</td>
+</tr>
+<tr>
+<td><strong>Esc</strong></td>
+<td>Close menus, cancel operations</td>
+</tr>
+<tr>
+<td><strong>Ctrl</strong></td>
+<td>Modifier for shortcuts (Ctrl+S, Ctrl+Z, etc.)</td>
+</tr>
+<tr>
+<td><strong>Alt</strong></td>
+<td>Modifier for shortcuts (Alt+Up/Down to move lines)</td>
+</tr>
+<tr>
+<td><strong>Shift</strong></td>
+<td>Modifier for selections, for the row's own keys (Shift+Tab, Shift+F12), and for Ctrl or Alt chords typed on the soft keyboard (Ctrl+Shift+P)</td>
+</tr>
+<tr>
+<td><strong>trackpad</strong></td>
+<td>The wide pad. Drag to move the cursor; see below</td>
+</tr>
+<tr>
+<td><strong>{}</strong></td>
+<td>Opening curly brace</td>
+</tr>
+<tr>
+<td><strong>()</strong></td>
+<td>Opening parenthesis</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>{}</code> and <code>()</code> insert only the opening character. The editor closes the pair for
+you and leaves the cursor between the two.</p>
+<p><strong>Page 2, common symbols:</strong> <code>;</code> <code>:</code> <code>"</code> <code>/</code> <code>|</code> <code>`</code> <code>&amp;</code> <code>_</code></p>
+<p><strong>Page 3, brackets and operators:</strong> <code>[</code> <code>]</code> <code>&lt;</code> <code>&gt;</code> <code>=</code> <code>!</code> <code>#</code> <code>@</code></p>
+<p><strong>Page 4, function keys:</strong> <code>F1</code> through <code>F8</code></p>
+<p><strong>Page 5, the rest of the function keys and navigation:</strong> <code>F9</code> through <code>F12</code>,
+<code>Home</code>, <code>End</code>, <code>PgUp</code>, <code>PgDn</code></p>
+<p>Pages 4 and 5 are the only place a touch user can reach any of those keys: no
+other page carries a function key, and the trackpad sends arrows only. Any
+shortcut the editor or an extension binds to one is a tap away.</p>
+<p><strong>Page 6, quick actions:</strong> one tap for the commands you would otherwise reach with
+Ctrl and a letter. Each key sends the shortcut itself, so it works with nothing
+latched, and a Ctrl, Alt or Shift lit on page 1 is cleared by the tap and does not
+change it. On a label, <code>^</code> is Ctrl.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Sends</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>F1</code></td>
+<td>F1</td>
+<td>Opens the Command Palette</td>
+</tr>
+<tr>
+<td><code>^P</code></td>
+<td>Ctrl+P</td>
+<td>Quick Open: go to a file by name</td>
+</tr>
+<tr>
+<td><code>^`</code></td>
+<td>Ctrl+<code>`</code></td>
+<td>Opens and focuses the terminal, or hides the panel when it already has focus</td>
+</tr>
+<tr>
+<td><code>^B</code></td>
+<td>Ctrl+B</td>
+<td>Shows or hides the side bar</td>
+</tr>
+<tr>
+<td><code>^J</code></td>
+<td>Ctrl+J</td>
+<td>Shows or hides the bottom panel</td>
+</tr>
+<tr>
+<td><code>^S</code></td>
+<td>Ctrl+S</td>
+<td>Saves the file</td>
+</tr>
+<tr>
+<td><code>^Z</code></td>
+<td>Ctrl+Z</td>
+<td>Undoes the last edit</td>
+</tr>
+</tbody>
+</table></div>
+<p>These keys go to the editor itself and not to whichever box has the focus, so they
+work with the terminal focused too: <code>^B</code> hides the side bar, <code>^S</code> saves the open
+file and <code>^Z</code> undoes an edit from the terminal as from the editor, and none of them
+is typed into the shell. Ctrl
+latched on page 1 and then <code>B</code>, <code>S</code> or <code>Z</code> on the soft keyboard is a different thing: it
+goes to the box that has the focus, so in a terminal it reaches the shell, which
+takes Ctrl+S as a request to pause its output until Ctrl+Q and Ctrl+Z as SIGTSTP.</p>
+<h4>The trackpad and separate arrow keys</h4>
+<p>The wide pad on page 1 stands in for the four arrow keys, with subtle <code>← ↑ ↓ →</code> cues around its
+crosshair. Drag it and the cursor
+moves, in the editor and the terminal, and a diagonal drag moves on both axes at
+once. Dragging left or right also moves the caret in text boxes such as rename,
+the Command Palette and find, and inside extension panels, and so do <code>Home</code> and
+<code>End</code>. <code>PgUp</code> and <code>PgDn</code> work inside extension panels too, and in the Command
+Palette they page the list, as dragging up or down moves through it. In a
+number box, such as a number setting in the Settings editor, dragging left or
+right does nothing; tap where the caret should go, or use <code>Home</code> and <code>End</code>.
+Inside an extension panel, a drag past either end of a text box can move focus
+to the next control.</p>
+<p>It has three gears, and which one you are in depends on how far your finger has
+travelled since the drag began, not on how fast you are moving it. A short drag
+steps character by character. Keep going in the same stroke and the same amount
+of finger travel starts buying more movement, twice over, so one long drag
+crosses lines and then whole screens. Lift your finger and the next drag starts
+in the first gear again.</p>
+<p>If you prefer dedicated arrow buttons over the swipeable trackpad, tap the
+remote indicator at the left end of the status bar (or open the Command Palette)
+and run <strong>DexStudio: Arrow Key Layout</strong>. Choosing <strong>Separate Arrow Keys</strong> removes
+the trackpad from page 1 and places four wide <code>←</code>, <code>↑</code>, <code>↓</code>, <code>→</code> buttons on page
+2, and the choice persists across restarts.</p>
+<h4>Long press</h4>
+<p>Touch and hold a key that has alternates and a small popup offers them:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Alternates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{}</code></td>
+<td><code>[</code> and <code>&lt;</code></td>
+</tr>
+<tr>
+<td><code>()</code></td>
+<td><code>)</code>, <code>]</code> and <code>&gt;</code></td>
+</tr>
+<tr>
+<td><code>"</code></td>
+<td><code>'</code> and <code>`</code></td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td><code>\</code></td>
+</tr>
+<tr>
+<td><code>`</code></td>
+<td><code>~</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Long press is the only route to <code>)</code>, <code>'</code> and <code>\</code>: no page carries them, and a
+latched Shift does not reach them either. The closing parenthesis matters most,
+because auto-closing brackets usually supply it and leave you with no way to type
+one when they do not. <code>~</code> is in the popup too, but it is not stranded there: the
+row carries <code>`</code> as a key of its own, and a latched Shift over it types <code>~</code>.</p>
+<p>Every other key sends one press, the same press a tap sends, and nothing on this
+row repeats. Tab, Esc and the rest press when you lift your finger, however long you
+held it, provided the finger stayed where it landed; one that slid away at any point
+sends nothing. Ctrl, Alt and Shift switch as soon as the hold is long enough for a
+long press, before you lift your finger, so what you type while still holding a lit
+Ctrl meets it just as it would after a tap, and lifting the finger changes nothing. A
+swipe that starts on a key turns the page, sends nothing and leaves a modifier as it
+was, and two quick taps send two presses.</p>
+<h4>Modifiers</h4>
+<p><strong>Ctrl, Alt, and Shift are sticky</strong>: tap once to activate for the next keypress. Tap again to deactivate. They highlight when active.</p>
+<p>Three things behave differently from "the next keypress". Shift stays held for a
+whole trackpad drag, so dragging with Shift on selects text rather than moving
+the cursor once. All three clear by themselves when the soft keyboard hides. And
+Shift on its own is not applied to what you type on the soft keyboard, so for a
+capital letter hold the soft keyboard's own Shift; latch Ctrl or Alt as well and
+the row's Shift is carried into that chord, which is how Ctrl+Shift+P is typed.</p>
+<p>Enter, Backspace and Delete take a latched modifier as well, even though the soft
+keyboard reports all three as an edit rather than as a key. So Ctrl+Enter and
+Ctrl+Backspace arrive as chords: Ctrl+Enter opens a line below without splitting
+the one you are on, rather than typing a plain newline.</p>
+<p>Under a screen reader, the dots below the row are one item that reads "Key page 1
+of 6", with any latched modifier named after it ("Key page 1 of 6, ctrl+shift
+held"). It is spoken again each time you swipe to another page, which is the only
+announcement that the keys under your finger have changed.</p>
+<p>The keys on each page are defined in
+<code>android/app/src/main/kotlin/com/dexstudio/keyboard/KeyPageConfig.kt</code>, and the
+trackpad's gears in <code>TrackpadGesture.kt</code> beside it.</p>
+<h3 id="common-keyboard-shortcuts">Common Keyboard Shortcuts</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+P</td>
+<td>Quick Open (search files by name)</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+P</td>
+<td>Command Palette</td>
+</tr>
+<tr>
+<td>Ctrl+S</td>
+<td>Save file</td>
+</tr>
+<tr>
+<td>Ctrl+Z</td>
+<td>Undo</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+Z</td>
+<td>Redo</td>
+</tr>
+<tr>
+<td>Ctrl+/</td>
+<td>Toggle line comment</td>
+</tr>
+<tr>
+<td>Ctrl+D</td>
+<td>Select next occurrence</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+K</td>
+<td>Delete entire line</td>
+</tr>
+<tr>
+<td>Alt+Up / Alt+Down</td>
+<td>Move line up/down</td>
+</tr>
+<tr>
+<td>Ctrl+`</td>
+<td>Toggle terminal</td>
+</tr>
+<tr>
+<td>Ctrl+B</td>
+<td>Toggle sidebar</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+E</td>
+<td>Focus file explorer</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+F</td>
+<td>Search across files</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+X</td>
+<td>Open extensions panel</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="terminal">Terminal</h2>
+<p>Open the terminal with <strong>Ctrl+`</strong> or from the menu bar. DexStudio includes a full terminal with real PTY support, so full-screen and interactive programs work natively: tmux, bash line editing, and the Node and Python REPLs.</p>
+<h3 id="bundled-tools">Bundled Tools</h3>
+<p>All tools are available immediately with no installation or setup:</p>
+<pre><code>node -v           # Node.js 24.x
+npm -v            # npm 11.x
+python3 --version # Python 3.14.x
+python3 -m pip --version   # pip, bundled inside Python's site-packages
+git --version     # Git 2.x
+bash --version    # Bash 5.3.x
+tmux -V           # tmux 3.x
+make --version    # GNU Make 4.4.x
+ssh -V            # OpenSSH 10.x (ssh, ssh-keygen, scp, sftp)
+rg --version      # ripgrep (powers VS Code search)
+</code></pre>
+<h3 id="using-the-extra-key-row-in-terminal">Using the Extra Key Row in Terminal</h3>
+<p>The Extra Key Row is especially useful in the terminal:</p>
+<ul>
+<li><strong>Ctrl+C</strong>: interrupt a running process (tap Ctrl, then tap C on keyboard)</li>
+<li><strong>Ctrl+D</strong>: send EOF / exit the shell</li>
+<li><strong>Ctrl+L</strong>: clear the terminal screen</li>
+<li><strong>Tab</strong>: autocomplete file and directory names</li>
+<li><strong>Esc</strong>: cancel a prompt, or leave copy mode in tmux</li>
+<li><strong>Arrow keys</strong>: navigate command history (Up/Down) and cursor (Left/Right). By default these
+  come from the trackpad on page 1 of the key row (drag up or down to walk back through history);
+  run <strong>DexStudio: Arrow Key Layout</strong> to switch to dedicated <code>← ↑ ↓ →</code> buttons on page 2 instead.</li>
+</ul>
+<h3 id="multiple-terminals">Multiple Terminals</h3>
+<ul>
+<li>Click the <strong>+</strong> icon in the terminal panel to open a new terminal.</li>
+<li>Click the dropdown to switch between terminals.</li>
+<li>Each terminal is an independent bash session with its own working directory.</li>
+</ul>
+<h3 id="running-code">Running Code</h3>
+<p>A file open in the editor runs from the play button in the editor's title bar.
+Python files get it from the Python extension. JavaScript, TypeScript, Ruby,
+Java, C, C++ and <code>.sh</code> or <code>.bash</code> files get <strong>DexStudio: Run File</strong>, which saves
+the file and runs it in a terminal named <em>DexStudio Run</em>; the next run replaces
+that terminal. Header files and the other shells' scripts do not get it. A
+TypeScript file runs as <code>node file.ts</code>, which only removes type annotations, so
+one with an <code>enum</code> or an import that leaves out the <code>.ts</code> extension stops with
+an error (see the TypeScript note under
+<a href="#what-you-get-for-each-language">What You Get For Each Language</a>). Ruby, Java and C/C++ need their toolchain from the toolchains screen
+first, and the button offers it when it is missing. A C or C++ file is built
+into a temporary file and run. Extra single-file compiler flags (such as
+<code>-std=c23 -Wall -O2 -lm</code> or <code>-std=c++20 -O2</code>) can be set in Settings under
+<code>dexstudio.runFile.cFlags</code> and <code>dexstudio.runFile.cppFlags</code>; multi-file programs
+still belong in the terminal.</p>
+<pre><code class="language-bash"># Run a JavaScript file
+node app.js
+
+# Run a Python script
+python3 script.py
+
+# Start a Node.js project
+mkdir my-app &amp;&amp; cd my-app
+npm init -y
+npm install express
+node index.js
+</code></pre>
+<h3 id="what-runs-in-the-terminal">What Runs in the Terminal</h3>
+<p>Android does not let an app start a program straight out of its own storage,
+and that is where everything you build, clone or install ends up. The terminal
+starts each such program through the system's own program loader on your
+behalf, as the Termux build on Google Play does, so from a terminal these all
+work:</p>
+<ul>
+<li>a program built for Android (with the NDK), run as <code>./a.out</code></li>
+<li>a script with a <code>#!</code> line, run by its own path. That includes a Git hook in a
+  repository you cloned, which fires on your first commit there, as it would on
+  a desktop</li>
+<li>a command that pip or npm installed, inside or outside a virtual environment</li>
+</ul>
+<p>That covers the app's own storage, and nothing else. An install from before
+1.2.0 whose projects folder is still on shared storage, under
+<code>Android/data/com.dexstudio/files/projects</code> (see <a href="#storage">Storage</a>), keeps
+that folder, and a program or a Git hook stored there still cannot run. A
+folder under <code>~</code> that is not <code>~/projects</code> is under the app's own storage on
+such an install, and this works there.</p>
+<p>A task the editor runs from <code>tasks.json</code> is covered too, with one distinction.
+A <code>"type": "shell"</code> task runs in a shell, so anything it names works as it
+would in a terminal. A <code>"type": "process"</code> task starts its command directly,
+and that command itself still has to be a bundled tool, a toolchain command by
+name, or a system program: an absolute path to a program under the app's
+storage fails as the command, with or without the setting. What the command
+starts then reaches your files, so a <code>python3</code> task can run <code>./a.out</code> or a
+script by its path.</p>
+<p>What it does not reach is a program an extension starts on its own, without a
+terminal: an extension's own copy of Git, or a language server. DexStudio covers
+one kind of such start itself: a program built for Android, started by its full
+path with <code>spawn</code>, <code>execFile</code>, <code>spawnSync</code> or <code>execFileSync</code>, is handed to the
+system loader and given the terminal's program loader for whatever it starts in
+turn (see <a href="#extensions-that-bundle-a-compiled-program">Extensions That Bundle a Compiled
+Program</a>). That has not been tried
+with an extension that depends on it, and it does not apply to a start that
+names, runs in or searches <code>~/.gemini</code> (see <a href="#google-antigravity">Google
+Antigravity</a>). Anything else an extension starts from the
+app's storage still fails: a script with a <code>#!</code> line, a musl program, a program
+named without its full path (toolchain commands aside, see <a href="#toolchains-must-be-started-by-name">Toolchains Must Be
+Started by Name</a>), and a start made through
+a shell, whose command gets no program loader, which is why this guide keeps
+its <code>python3 -m</code> advice for that case. Switching the terminal's program loader
+off, below, does not change these starts. A terminal an extension opens carries
+it (measured with the JavaScript Debug Terminal on API 33 and 36 emulators,
+2026-09-23), since the setting applies to every terminal the editor creates,
+unless the extension asks for a strict environment of its own.</p>
+<p>Two limits show. A <code>#!</code> line of the form <code>#!/usr/bin/env -S ...</code> fails with
+<code>env: Unknown option</code>, because the system's <code>env</code> has no <code>-S</code>; write
+<code>#!/usr/bin/env node</code> or name the interpreter directly. And while such a
+program runs, the terminal tab shows <code>linker64</code> as its name, because the system
+loader is what is running it. For the same reason a program that asks the
+system for its own path is told the loader's, so a tool that finds its files
+that way may need to be told where it is.</p>
+<p>To switch it off, open Settings, choose the tab labelled <strong>Remote
+[127.0.0.1:13337]</strong> (the port can differ on your device) and, under
+<code>terminal.integrated.env.linux</code>, replace the value of <code>LD_PRELOAD</code> with
+<code>null</code>. That tab edits the settings file this app owns, which is where
+DexStudio writes the entry; the next terminal you open runs without it, and
+your choice survives relaunches. The same <code>null</code> in the <strong>User</strong> tab, which is
+the one Settings opens on, does not switch it off: the app's own file outranks
+it.</p>
+<p>A preload of your own belongs in that tab too, for the same reason: an
+<code>LD_PRELOAD</code> you set in the <strong>User</strong> tab is replaced by the app's entry. To
+keep both, put your library after the path DexStudio wrote, separated by a
+colon. DexStudio leaves a value like that as you wrote it, so if a backup
+brings it to another Android user, such as a work profile, terminals there
+fail to start until you correct the paths in it.</p>
+<h3 id="running-a-command-in-termux">Running a Command in Termux</h3>
+<p>DexStudio and Termux are separate apps, and neither can read the other's
+files or start the other's programs. If you use both, DexStudio can hand
+Termux one command at a time, which Termux runs as itself, with the packages
+and files Termux has.</p>
+<p>Set it up once:</p>
+<ol>
+<li>Install the Termux app.</li>
+<li>In Termux, add the line <code>allow-external-apps=true</code> to
+   <code>~/.termux/termux.properties</code>.</li>
+<li>In DexStudio, run <strong>DexStudio: Run a Command in Termux</strong> and tap <strong>Allow</strong>
+   where the screen says it needs your permission. Android then asks in its
+   own words.</li>
+</ol>
+<p>On that screen, type the program, its arguments with one on each line, and
+the directory to run in, or leave the directory empty for Termux's home. A
+program named without a path, such as <code>pkg</code>, is the one of that name in
+Termux; anything else needs its full path. <strong>Run in Termux</strong> shows the command
+as it will be sent, and nothing leaves DexStudio until you confirm it there.
+Each line is one argument exactly as you typed it, so spaces, quotes and <code>;</code>
+need no escaping and no shell reads them. To run a shell line, make the
+program <code>sh</code> and the arguments <code>-c</code> and the line.</p>
+<p>The output, the error output and the exit status come back as text. A command
+that has not answered after ten minutes is no longer waited for, and
+<strong>Stop waiting</strong> ends the wait sooner; either way it may still be running in
+Termux. DexStudio keeps neither the command nor its output once the app
+closes, and the screen opens empty every time: an extension can open it and
+cannot fill it in.</p>
+<p>Android gives Termux's permission to DexStudio as a whole, not to this screen. Once
+you have granted it and set <code>allow-external-apps</code>, an extension, or a script you run in the
+terminal, can send Termux a command of its own without this screen. If you use extensions
+or scripts you do not trust, set <code>allow-external-apps</code> back to <code>false</code> in Termux when you
+are done, or take the permission away in Android's settings.</p>
+<p>The directory has to be one Termux can reach, which DexStudio's own projects
+folder is not. A folder on shared storage is reachable from both apps once
+each has been given access to it (see <strong>Open a device folder in place</strong> under
+<a href="#opening-files-and-folders">Opening Files and Folders</a>).</p>
+<hr />
+<h2 id="extensions">Extensions</h2>
+<p>DexStudio uses the <a href="https://open-vsx.org">Open VSX</a> extension registry. This is a free, open alternative to the Microsoft Marketplace. Most popular extensions are available.</p>
+<h3 id="searching-and-installing">Searching and Installing</h3>
+<ol>
+<li>Open the Extensions panel: <strong>Ctrl+Shift+X</strong> or click the Extensions icon in the sidebar.</li>
+<li>Type the extension name in the search box.</li>
+<li>Click <strong>Install</strong> on the extension you want.</li>
+</ol>
+<p>Extensions are downloaded from Open VSX and persist across app restarts.</p>
+<h3 id="installing-from-a-vsix-file">Installing from a VSIX File</h3>
+<p>Run <strong>Extensions: Install from VSIX...</strong> from the Command Palette
+(<strong>Ctrl+Shift+P</strong>) to install an extension you already hold as a <code>.vsix</code> file.</p>
+<p>The picker it opens is the editor's own, not Android's. It starts in your home
+folder, lists only files ending in <code>.vsix</code>, and shows only what DexStudio can
+see. A path typed into it reaches Downloads, Documents or an SD card, but a
+file the browser or another app saved there is hidden from it, for the same
+reason a folder opened there with <strong>File &gt; Open Folder</strong> and <strong>In the app's
+storage</strong> shows none of those files. So bring the file inside first:</p>
+<ol>
+<li>Download the <code>.vsix</code> with the phone's browser.</li>
+<li>Run <strong>DexStudio: Open Folder from Device</strong> and grant the folder it landed in;
+   the file appears in the Explorer. Android does not grant the Download folder
+   itself, which is where a browser usually saves, so first move the file into
+   a folder of its own, such as a new one inside Download, with the phone's
+   Files app. A device folder is copied into the app for as long as it is open,
+   so pick a folder holding little else. Files over 50 MiB are not carried in at
+   all, so a very large VSIX has to arrive another way.</li>
+<li>Open a terminal (<strong>Ctrl+`</strong>), which starts in that folder, and copy it
+   across: <code>cp name.vsix ~/</code>.</li>
+<li>Run <strong>Extensions: Install from VSIX...</strong>, pick the file, and choose <strong>Reload
+   Now</strong> when the notification offers it.</li>
+</ol>
+<p>Signature checking plays no part in this. <code>extensions.verifySignature</code> decides
+downloads from Open VSX and nothing else; a VSIX is never checked for a
+signature whatever that setting says. What you do give up is the platform choice
+the marketplace makes for you: DexStudio asks Open VSX for the Alpine ARM 64
+build of an extension that publishes one per platform, and a file you pick
+yourself gets no such help, so take the <code>alpine-arm64</code> one where the extension
+offers it (see <a href="#extensions-that-bundle-a-compiled-program">Extensions That Bundle a Compiled
+Program</a>). Nothing checks that
+either: a VSIX built for the wrong platform installs, shows as enabled, and does
+nothing. One built for a newer editor is refused outright, with a message naming
+the version.</p>
+<h3 id="pre-installed-extensions">Pre-installed Extensions</h3>
+<p>These extensions come bundled with DexStudio:</p>
+<ul>
+<li><strong>ESLint</strong>: JavaScript/TypeScript linting</li>
+<li><strong>Prettier</strong>: code formatting</li>
+<li><strong>Tailwind CSS IntelliSense</strong>: Tailwind autocomplete</li>
+<li><strong>Python</strong>: Python language support</li>
+</ul>
+<p>DexStudio also ships five of its own, which do not appear in the marketplace:
+the Get Started walkthrough, the Android bridge (device folders, the device
+browser, SSH keys and storage), <strong>Serve on Network</strong>, the process monitor
+in the status bar, and the editor menu entries that add Select All beside Cut,
+Copy and Paste.</p>
+<p>DexStudio opens on the editor's own dark theme, and it is not the only one installed. Nineteen
+colour themes ship with it: the Dark and Light defaults with their Modern and high-contrast
+variants, plus Abyss, Kimbie Dark, Monokai, Monokai Dimmed, Quiet Light, Red, Solarized Dark,
+Solarized Light and Tomorrow Night Blue. Switch with <strong>Preferences: Color Theme</strong> in the Command
+Palette, no download needed. Three file-icon themes ship too, Seti among them. Anything beyond
+these comes from the marketplace.</p>
+<h3 id="choosing-a-formatter">Choosing a Formatter</h3>
+<p><strong>Format Document</strong> uses the bundled Prettier, without asking, for CSS, SCSS, Less, HTML, Handlebars,
+JavaScript, TypeScript and their React variants, JSON, JSON with comments, Markdown, YAML, Docker
+Compose, GraphQL and Vue. Other languages use whichever formatter is installed for them.</p>
+<p>To use another formatter for one of those languages, choose it for that language: run <strong>Format
+Document With...</strong> in the Command Palette, then <strong>Configure Default Formatter...</strong>, and pick it.
+That writes a setting for the language of the open file, such as
+<code>"[javascript]": { "editor.defaultFormatter": "biomejs.biome" }</code>, and it wins over Prettier.</p>
+<p>A formatter set for every language at once (<strong>Editor: Default Formatter</strong> in Settings, with no
+language chosen) does not win for the languages listed above: the bundled choice is made per
+language, and the editor reads a per-language setting first. Set it per language as above.</p>
+<p>If you uninstall Prettier, do the same for those languages. Until then <strong>Format Document</strong> says the
+configured formatter is not available instead of falling back to the editor's built-in one.</p>
+<h3 id="recommended-extensions-to-install">Recommended Extensions to Install</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Extension</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Error Lens</strong></td>
+<td>Show errors inline in the editor</td>
+</tr>
+<tr>
+<td><strong>Auto Rename Tag</strong></td>
+<td>Rename paired HTML/XML tags</td>
+</tr>
+<tr>
+<td><strong>Path Intellisense</strong></td>
+<td>Autocomplete file paths</td>
+</tr>
+<tr>
+<td><strong>REST Client</strong></td>
+<td>Send HTTP requests from the editor</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="extension-webviews">Extension Webviews</h3>
+<p>Extensions that use webview panels (such as theme configurators, documentation viewers, and AI assistants) render correctly in DexStudio.</p>
+<p>Webviews cannot load files from the folder you have open while a file or folder that holds sign-in secrets, such as <code>~/.npmrc</code>, <code>~/.config/git</code> or <code>~/.ssh</code>, is a link into it, also a link to a file that does not exist yet, which the first sign-in creates, because serving the folder would serve the secret with it; a Markdown preview there then shows no images. That holds for a folder in your projects folder and for a device folder alike. Open a folder that does not hold the linked file, or keep that file outside the projects folder and the device folders.</p>
+<p>A webview reads the folder you have open and what the extensions and the editor ship, and no other folder of the projects folder or of the device folders. In a workspace with several folders, a webview reads only the folder that holds the <code>.code-workspace</code> file for the first moments after the window opens, until the editor has reported the other folders.</p>
+<h3 id="jupyter-notebooks">Jupyter Notebooks</h3>
+<p>The Jupyter extension (<code>ms-toolsai.jupyter</code>) installs from the Extensions view like any other. It reaches a notebook kernel through a messaging add-on it carries only in builds for desktop systems, so DexStudio supplies an Android build of that add-on.</p>
+<p>Notebooks run in a Python virtual environment. Create one in the terminal with <code>python3 -m venv .venv</code>, open a <code>.ipynb</code> file, choose <strong>Select Kernel</strong>, then <strong>Python Environments...</strong>, and pick that environment. If it does not have <code>ipykernel</code> yet, the extension installs it when the first cell runs, which takes about half a minute and needs a network connection. <code>ipykernel</code> depends on <code>psutil</code>, which PyPI has no Android build of; pip takes it from the prebuilt packages described in <a href="#python-packages-written-in-c">Python Packages Written in C</a>.</p>
+<p>If the extension offers to install <code>jupyter</code> and <code>notebook</code>, decline: that is a Jupyter server, whose dependencies cannot be built here and whose commands Android will not run from the app's storage.</p>
+<p>The Android build of that add-on is pointed at by <code>ZEROMQ_PREBUILD</code>, which every process DexStudio starts inherits. A Node project of your own pinned to <code>zeromq</code> 5.x or 6.0.x picks it up too, which is what lets it load at all here. To run such a project against its own copy instead, clear the variable for that command: <code>ZEROMQ_PREBUILD= node app.js</code>.</p>
+<h3 id="google-antigravity">Google Antigravity</h3>
+<p>The Google Antigravity extension (<code>Google.google-antigravity</code> on Open VSX) installs from the Extensions view
+like any other. When it first starts it downloads its engine into <code>~/.gemini</code>. Once you have turned its
+engine on (below), DexStudio starts that engine for the
+extension and lets the extension's panel show the page the engine serves, so the panel opens on the
+Antigravity welcome screen with <strong>Continue with Google</strong>.</p>
+<p><strong>The engine is off until you turn it on.</strong> With the extension installed, DexStudio shows a notice that
+says so and offers <strong>Turn On and Reload</strong>, or <strong>Don't Show Again</strong>, which keeps the notice away until the
+setting has been on once. The same switch is in Settings: search for <code>run engine</code> and
+tick <strong>Dexstudio &gt; Antigravity: Run Engine</strong> (it is listed on the <strong>Remote</strong> tab), then run <strong>Developer:
+Reload Window</strong>. Until then DexStudio holds back the extension's starts of what it keeps in <code>~/.gemini</code>,
+other than the engine's version check, including one written with the system loader in front of the
+program and a shell command that names both, and the extension's panel reads <code>Couldn't load this view</code>
+with a <code>spawn ... EACCES</code> error, which is the engine not being started. Only what a start spells out is
+seen: a program that is told what to run (a shell given a command with <code>-c</code>, an interpreter, <code>env</code> in
+front of the loader, or <code>fork</code> given the loader as its <code>execPath</code>), a name a shell command builds from a variable or a pattern, or a path that goes through
+a link and then back up with <code>..</code>, gets past it. The switch
+holds back what an extension starts in the usual way; it is no barrier against an extension that sets out to
+run the engine. If the box is ticked and the panel still shows that error, DexStudio reads the setting as
+off in its settings file, which happens when the file has an error that VS Code works around, such as a
+missing comma, is larger than 1 MiB, or nests more than 64 levels deep; a notice then names the file to
+correct. Untick the setting and reload the window
+to turn the engine off again: an engine that is running is stopped then. The setting belongs to the phone
+it was turned on on: restoring DexStudio from a backup, or moving it to a new phone, turns it off again.
+With the engine on, DexStudio starts it only with the arguments the extension itself gives it, so an
+argument added through <code>antigravity.serverArgs</code>, which the settings of a folder you open can set, keeps
+the engine from starting, with the same error. A folder's settings can still add a directory the agent may
+use (<code>--add-dir</code>), as each folder of the workspace already does, so open only folders you trust. The reason
+for the switch is the third point below.</p>
+<p>What to know before using it:</p>
+<ul>
+<li><strong>Signing in.</strong> The panel asks you to sign in in the browser and paste the authorization code shown on the
+  callback page.</li>
+<li><strong>How far it has been tried.</strong> On an emulator the engine started, sign-in completed, and the agent answered a
+  message, created a file and ran commands. <code>python3</code>, <code>git</code> and <code>node</code> ran from those commands. A program stored
+  directly under the app's files directory, such as the engine itself, answered <code>Permission denied</code>: the engine
+  starts the agent's commands itself, and DexStudio cannot route those through the system loader. The engine is
+  started without the terminal's program loader, as is anything an extension starts that names, runs in or
+  searches <code>~/.gemini</code>, so that loader does not start what such a start names there. Installed toolchains
+  were not tried.</li>
+<li><strong>Other apps on the phone.</strong> While it runs, the engine listens on a port of <code>127.0.0.1</code>, and any app that can
+  use the network can open that port. The page the engine serves there includes the key its calls require, so
+  such an app can read the signed-in account's name, email address and plan, and should be assumed able to make
+  the engine's other calls too. DexStudio has found no way to make the engine listen on a private socket, as the
+  editor does, which is why the engine stays off until you turn it on. Turn it on, and sign in, only on a
+  phone whose installed apps you trust.</li>
+<li><strong>Processes and memory.</strong> The engine is one more process counted against Android's phantom process limit (see
+  <a href="#android-phantom-process-limit">Android Phantom Process Limit</a>) while it runs, and the memory it holds comes
+  on top of the editor's own.</li>
+</ul>
+<h3 id="what-is-not-available">What Is Not Available</h3>
+<p>Some extensions are exclusive to the Microsoft Marketplace and not published on Open VSX. Notable examples include Microsoft's C/C++ extension. For most cases, open-source alternatives exist on Open VSX. GitHub Copilot Chat is the exception that needs no marketplace: install it as an on-demand pack from the Toolchains screen.</p>
+<hr />
+<h2 id="ssh-and-git">SSH and Git</h2>
+<h3 id="generating-an-ssh-key">Generating an SSH Key</h3>
+<p>Generate the key from the terminal, naming the output file explicitly:</p>
+<pre><code class="language-bash">ssh-keygen -t ed25519 -C &quot;your@email.com&quot; -f ~/.ssh/id_ed25519
+</code></pre>
+<p>Press Enter twice at the passphrase prompts to leave the passphrase empty.</p>
+<p>Name the output path with <code>-f</code> rather than accepting the default. OpenSSH derives its
+default key path from the system user database, which an Android app sandbox does not
+provide, so the default can resolve somewhere unwritable and fail with
+<code>Saving key "..." failed: No such file or directory</code>.</p>
+<h3 id="copying-your-public-key">Copying Your Public Key</h3>
+<p>Print the public key in the terminal, then select the output and copy it:</p>
+<pre><code class="language-bash">cat ~/.ssh/id_ed25519.pub
+</code></pre>
+<p>Paste it into your GitHub, GitLab, or Bitbucket account under Settings &gt; SSH Keys.</p>
+<h3 id="configuring-git">Configuring Git</h3>
+<p>Set your identity before making commits:</p>
+<pre><code class="language-bash">git config --global user.name &quot;Your Name&quot;
+git config --global user.email &quot;you@example.com&quot;
+</code></pre>
+<h3 id="cloning-a-repository">Cloning a Repository</h3>
+<pre><code class="language-bash"># SSH (after adding your key to GitHub)
+git clone git@github.com:username/repo.git
+
+# HTTPS
+git clone https://github.com/username/repo.git
+</code></pre>
+<h3 id="common-git-operations">Common Git Operations</h3>
+<pre><code class="language-bash">git status                    # See changed files
+git add .                     # Stage all changes
+git commit -m &quot;Fix bug&quot;       # Commit
+git push origin main          # Push to remote
+git pull                      # Pull latest changes
+git log --oneline -10         # Recent commit history
+git branch feature-x          # Create a branch
+git checkout feature-x        # Switch to branch
+</code></pre>
+<p>VS Code's built-in Source Control panel (Ctrl+Shift+G) also works for staging, committing, and viewing diffs.</p>
+<p><code>git submodule</code> commands run, and print a few lines reading
+<code>git: 'sh-i18n--envsubst' is not a git command</code> on the way. They are harmless:
+that helper is not bundled, and the command completes without it.</p>
+<h3 id="ssh-configuration">SSH Configuration</h3>
+<p>DexStudio creates a default SSH config at <code>~/.ssh/config</code> on first launch with sensible defaults:</p>
+<ul>
+<li><code>StrictHostKeyChecking accept-new</code>: auto-accept new host keys on first connection</li>
+<li>ed25519 identity file configured</li>
+<li>Keepalive enabled</li>
+</ul>
+<p>You can edit <code>~/.ssh/config</code> to add custom hosts. The default key above is already used for
+every host, so a host needs no <code>IdentityFile</code> line unless it uses a different key:</p>
+<pre><code>Host myserver
+    HostName 192.168.1.100
+    Port 22
+    User deploy
+</code></pre>
+<p>In the terminal, <code>ssh</code>, <code>scp</code>, and <code>sftp</code> read this
+file because each is a shell function that adds <code>-F ~/.ssh/config</code>. The bundled OpenSSH
+looks for <code>~</code> in a place that does not exist on Android, so without those functions it
+would miss the config, the default key and <code>known_hosts</code>, and print <code>Failed to add the
+host to the list of known hosts</code>. A <code>-F</code> you type yourself takes over, and <code>command ssh</code>
+(or <code>command scp</code>, <code>command sftp</code>) runs the bare program. In a config, name any other key
+by its absolute path: run <code>echo ~/.ssh/work_key</code> and use what it prints.</p>
+<p>git reads the same file. When <code>~/.ssh/config</code> cannot be read, for example because it is a link
+into a folder that is gone, git gives ssh the defaults above instead, so a clone, fetch or push
+with the default key still works.</p>
+<h3 id="connecting-to-a-server">Connecting to a Server</h3>
+<p>Any server you can reach over the network is one command away:</p>
+<pre><code class="language-bash">ssh myserver          # a host from ~/.ssh/config
+ssh user@192.168.1.100
+</code></pre>
+<p>For key authentication, generate a key as described above and append the output of
+<code>cat ~/.ssh/id_ed25519.pub</code> to <code>~/.ssh/authorized_keys</code> on the server. The first connection
+saves the server's host key in <code>~/.ssh/known_hosts</code>, and later ones check it.</p>
+<p><code>scp</code> and <code>sftp</code> are bundled for copying files and transferring directories:</p>
+<pre><code class="language-bash">scp file myserver:/path/on/server/
+scp myserver:/path/on/server/file .
+sftp myserver
+</code></pre>
+<h3 id="editing-files-on-a-server">Editing Files on a Server</h3>
+<p>VS Code's Remote - SSH extension is Microsoft's and is not on Open VSX, and the editor here runs
+on the phone, so a window attached to another machine is not available. The <strong>SSH FS</strong> extension
+(Kelvin Schoofs, in the Extensions view) shows a server's folder in the Explorer next to your own
+and opens a terminal on the server:</p>
+<ol>
+<li>Install <strong>SSH FS</strong> from the Extensions view.</li>
+<li>In a terminal, run <code>echo ~/.ssh/id_ed25519</code> and note the path it prints.</li>
+<li>
+<p>Add a connection to <code>settings.json</code> (Command Palette, <strong>Preferences: Open User Settings
+   (JSON)</strong>), using the path from step 2 as <code>privateKeyPath</code>:</p>
+<pre><code>"sshfs.configs": [
+    {
+        "name": "myserver",
+        "host": "192.168.1.100",
+        "port": 22,
+        "username": "deploy",
+        "privateKeyPath": "/path/printed/in/step/2",
+        "root": "/home/deploy"
+    }
+]
+</code></pre>
+</li>
+<li>
+<p>Run <strong>SSH FS: Add as Workspace Folder</strong> and pick <code>myserver</code>. Its files appear in the Explorer,
+   and saving a file writes it straight to the server. <strong>SSH FS: Open a remote SSH terminal</strong> gives
+   a shell there.</p>
+</li>
+</ol>
+<p>The server needs its SFTP subsystem, which standard OpenSSH installations enable. Everything the
+editor runs stays on the phone: build and run things in the server terminal, and expect tools that
+need files on a local disk, many language servers among them, not to work on the server's files.</p>
+<hr />
+<h2 id="web-development">Web Development</h2>
+<h3 id="creating-a-new-project">Creating a New Project</h3>
+<pre><code class="language-bash"># React with Vite
+cd ~/projects
+npm install -g create-vite
+node &quot;$(npm root -g)/create-vite/index.js&quot; my-react-app --template react --no-interactive
+cd my-react-app
+npm install
+npm pkg set scripts.dev=&quot;node node_modules/vite/bin/vite.js&quot; scripts.build=&quot;node node_modules/vite/bin/vite.js build&quot;
+npm run dev
+
+# Express API
+mkdir my-api &amp;&amp; cd my-api
+npm init -y
+npm install express
+</code></pre>
+<p>The React steps start create-vite and Vite with <code>node</code>, which works with or without the
+terminal's program loader. In a terminal <code>npm create vite@latest</code> and the template's own
+<code>vite</code> scripts run as well; where the loader does not reach they stop with
+<code>bad interpreter: Permission denied</code>, and <a href="#npm-and-npx">npm and npx</a> says why. There the
+template's <code>lint</code> and <code>preview</code> scripts need the same change:</p>
+<pre><code class="language-bash">npm pkg set scripts.lint=&quot;node node_modules/oxlint/bin/oxlint&quot; scripts.preview=&quot;node node_modules/vite/bin/vite.js preview&quot;
+</code></pre>
+<h3 id="dev-server-preview">Dev Server Preview</h3>
+<p>When running a local dev server (Vite, Next.js, Express, Flask, etc.), you can preview it
+<strong>inside the editor</strong>, in a tab beside your code:</p>
+<ol>
+<li>
+<p>Start the dev server in the terminal:</p>
+<pre><code>npm run dev
+# Output: Local: http://localhost:5173/
+</code></pre>
+</li>
+<li>
+<p>Open the Command Palette (<strong>Ctrl+Shift+P</strong>) and run <code>Simple Browser: Show</code></p>
+</li>
+<li>Enter the URL, for example <code>http://127.0.0.1:5173/</code></li>
+</ol>
+<p>The page opens in an editor tab with back, forward and reload buttons, and an icon to
+hand the page to your device's browser if you would rather see it full screen. Edit,
+save, tap reload, all without leaving the app.</p>
+<p>Any loopback port works, whatever port your dev server picked.</p>
+<h4>If your dev server is on https</h4>
+<p>A preview served over https with a self-signed or private certificate is refused, and
+the editor now names the host it blocked and says why. Before, the tab simply came up
+empty and there was nothing to tell that apart from a server that was not running.</p>
+<p>Plain <code>http://</code> is the answer for a local preview: cleartext is permitted here precisely
+because that is what dev servers speak. Installing your own CA through Android Settings
+does not help for a page, and this is the one place where it makes a difference which
+part of the app is asking. Pages are rendered by the system WebView, which trusts the
+device's system roots and nothing else. The terminal does read a CA you installed,
+because the app builds a certificate bundle from both halves of the device trust store
+and hands it to git, Python, pip, Ruby and the bundled Node.js (<code>npm</code> included; Java 25 uses
+its own keystore, see <a href="#git-pushpull-fails">Git Push/Pull Fails</a>). So the same
+certificate can clone or <code>pip install</code> fine in the terminal and still be refused in a
+preview tab.</p>
+<h4>Opening in the device's browser instead</h4>
+<p>If you would rather use the device browser, the terminal route still works:</p>
+<ol>
+<li>Open the Command Palette and run <code>Terminal: Open Last URL Link</code></li>
+<li>The page opens in your device's browser</li>
+</ol>
+<p>The terminal underlines the URL, but tapping it does nothing: VS Code only follows a
+terminal link on Ctrl+click, and a touch tap carries no Ctrl. The command above exists
+for exactly this case. <code>Terminal: Open Detected Link...</code> lets you pick from every link
+currently on screen instead of just the last one.</p>
+<h3 id="npm-and-npx">npm and npx</h3>
+<p>npm installs packages as usual, including the Android builds that packages such as
+Rollup, Rolldown, Lightning CSS and oxlint publish for their native part:</p>
+<pre><code class="language-bash">npm init -y                    # Create package.json
+npm install express            # Install a package
+npm run start                  # Run a script from package.json
+</code></pre>
+<p>In a terminal, a package's program starts by name as it does on a desktop: <code>npx &lt;tool&gt;</code>,
+<code>npm create</code> and <code>npm init &lt;initializer&gt;</code>, and a <code>package.json</code> script such as
+<code>"dev": "vite"</code>. npm starts each through the file in <code>node_modules/.bin</code>, which Android
+refuses to execute because it is inside the app's storage, so the terminal hands it to
+the system's program loader (see <a href="#what-runs-in-the-terminal">What Runs in the Terminal</a>).</p>
+<p>Where that loader does not reach, such as a program an extension starts on its own, or a
+terminal where it is switched off, the same starts exit with status 126 and
+<code>Permission denied</code>; when the program is a JavaScript file the message reads
+<code>/usr/bin/env: bad interpreter: Permission denied</code>. There, run the program's JavaScript
+file with <code>node</code> instead, such as <code>node node_modules/vite/bin/vite.js</code> for <code>vite</code>; the
+package's <code>package.json</code> names that file under <code>bin</code>. A script that starts with <code>node</code>,
+like <code>"start": "node server.js"</code>, works as it is.</p>
+<p>npm uses <code>--prefer-offline</code> by default to speed up installs by using cached packages when available.</p>
+<h3 id="python-web-development">Python Web Development</h3>
+<pre><code class="language-bash">mkdir flask-app &amp;&amp; cd flask-app
+python3 -m venv venv
+source venv/bin/activate
+python3 -m pip install flask
+python3 app.py
+</code></pre>
+<h3 id="package-compatibility">Package Compatibility</h3>
+<p>Some npm packages require C/C++ compilation and will not install unless the <a href="#c-and-c">C/C++ toolchain</a> is installed, and a native npm build has not been tried against them even then. Use these alternatives:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Alternative</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>better-sqlite3</code></td>
+<td><code>sql.js</code></td>
+<td>SQLite compiled to WASM</td>
+</tr>
+<tr>
+<td><code>bcrypt</code></td>
+<td><code>bcryptjs</code></td>
+<td>Pure JavaScript</td>
+</tr>
+<tr>
+<td><code>sharp</code></td>
+<td><code>jimp</code></td>
+<td>Pure JS image processing</td>
+</tr>
+<tr>
+<td><code>node-sass</code></td>
+<td><code>sass</code></td>
+<td>Dart Sass, pure JS</td>
+</tr>
+<tr>
+<td><code>canvas</code></td>
+<td><code>@napi-rs/canvas</code> or <code>pureimage</code></td>
+<td>Check Open VSX availability</td>
+</tr>
+</tbody>
+</table></div>
+<p>See the <a href="#known-limitations">Known Limitations</a> section for more details.</p>
+<hr />
+<h2 id="running-and-debugging">Running and Debugging</h2>
+<p>DexStudio ships one debug adapter: <strong>js-debug</strong>, the same one desktop VS Code
+uses for JavaScript and TypeScript.</p>
+<h3 id="the-configurations-that-are-already-there">The Configurations That Are Already There</h3>
+<p>Three launch configurations are written when the app first sets itself up. They
+belong to DexStudio rather than to a project, so they are offered for every
+folder you open:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Node.js: Run Current File</strong></td>
+<td>Runs the file in the active editor under the debugger</td>
+</tr>
+<tr>
+<td><strong>Attach to Node.js</strong></td>
+<td>Attaches to a Node process you started yourself with <code>--inspect</code>, on port 9229</td>
+</tr>
+<tr>
+<td><strong>NestJS: Debug</strong></td>
+<td>Runs <code>src/main.ts</code> through <code>ts-node</code>, for a project that already has <code>ts-node</code> and <code>tsconfig-paths</code> installed</td>
+</tr>
+</tbody>
+</table></div>
+<p>The shortest route on a touch screen is <strong>Debug: Select and Start Debugging</strong>
+from the Command Palette (<strong>Ctrl+Shift+P</strong>): it lists all three and starts the
+one you pick. The <strong>Run and Debug</strong> icon in the activity bar shows the same
+three in a dropdown with a start button beside it.</p>
+<p>Set a breakpoint by tapping the gutter to the left of a line number.</p>
+<p>To give a project configurations of its own, open <strong>Debug: Select and Start
+Debugging</strong> and choose <strong>Add Configuration...</strong> at the bottom of the list. That
+creates <code>.vscode/launch.json</code> in the folder, and what you put there appears in
+the same list beside DexStudio's three.</p>
+<h3 id="attaching-to-a-server-you-started">Attaching to a Server You Started</h3>
+<p><code>Attach to Node.js</code> is the one to reach for with a dev server, because it leaves
+the server alone:</p>
+<pre><code class="language-bash">node --inspect server.js
+</code></pre>
+<p>Node prints <code>Debugger listening on ws://127.0.0.1:9229/...</code>; start <strong>Attach to
+Node.js</strong> and it connects, and the process itself reports <code>Debugger attached.</code>
+The configuration sets <code>restart</code>, so it reconnects when a watcher restarts the
+process.</p>
+<h3 id="what-has-no-debugger-here-at-all">What Has No Debugger Here At All</h3>
+<ul>
+<li><strong>Python.</strong> The bundled Python extension carries no debugger of its own; it
+  points at Microsoft's separate <code>ms-python.debugpy</code>, which DexStudio does not
+  bundle.</li>
+<li><strong>Browsers.</strong> js-debug drives Chrome or Edge through a companion that has to
+  run on the machine you are sitting at, and that companion cannot run here.
+  Debug the server side, and view the page in the preview tab or the device
+  browser.</li>
+<li><strong>Everything else.</strong> Ruby, Java and C/C++ are toolchains, not debuggers, and none
+  ships an adapter. A debug extension written in JavaScript and published on
+  Open VSX may work; one that ships a program compiled for desktop Linux will
+  not (see <a href="#extensions-that-bundle-a-compiled-program">Extensions That Bundle a Compiled
+  Program</a>).</li>
+</ul>
+<hr />
+<h2 id="on-demand-toolchains">On-demand Toolchains</h2>
+<p>Beyond the bundled tools (Node.js, Python, Git, Bash), DexStudio offers additional languages as on-demand downloads.</p>
+<h3 id="available-toolchains">Available Toolchains</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Download Size</th>
+<th>Installed Size</th>
+<th>Includes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ruby</td>
+<td>11 MB</td>
+<td>41 MB</td>
+<td>ruby, gem, irb, bundler, rake, and the headers native gems build against</td>
+</tr>
+<tr>
+<td>Java 25 (OpenJDK)</td>
+<td>70 MB</td>
+<td>192 MB</td>
+<td>java, javac, jar, jshell</td>
+</tr>
+<tr>
+<td>C/C++ (clang)</td>
+<td>81 MB</td>
+<td>280 MB</td>
+<td>cc, c++, gcc, g++, clang, clang++, ld, ar, ranlib, nm, strip, objdump, objcopy, readelf, size, clangd (the language server), and the C and C++ headers</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>153 MB</td>
+<td>395 MB</td>
+<td>codex, OpenAI's coding agent (see <a href="#codex">Codex</a>); not a language, so the first-run picker does not offer it</td>
+</tr>
+<tr>
+<td>GitHub Copilot Chat</td>
+<td>9 MB</td>
+<td>44 MB</td>
+<td>GitHub Copilot Chat extension; not a language, so the first-run picker does not offer it (restart the server from the Toolchains banner after installing or removing it)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Codex is the largest. Installing a toolchain holds the unpacked copy and the
+installed copy at once, so the install asks for roughly twice the installed size free while
+it runs, which for this one is about 840 MB. Reinstalling or updating a toolchain that is
+already installed asks for less, about one installed size plus its largest file, because the
+copy replaces files that are already on the disk.</p>
+<h3 id="what-you-get-for-each-language">What You Get For Each Language</h3>
+<p>Every language gets syntax highlighting, the title bar's play button and a terminal. What sits
+beyond that differs a great deal, and this is the whole of it, so you can pick what you need:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Run button</th>
+<th>Completion and error squiggles</th>
+<th>Debugger</th>
+<th>Packages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JavaScript and TypeScript (bundled)</td>
+<td><code>node file</code></td>
+<td>Yes, the editor's own</td>
+<td>js-debug</td>
+<td>npm; see the TypeScript note below</td>
+</tr>
+<tr>
+<td>Python (bundled)</td>
+<td>Yes</td>
+<td>Completion and hover from Jedi; no type checking</td>
+<td>None</td>
+<td>pip, including wheels built for Android (numpy installs and runs)</td>
+</tr>
+<tr>
+<td>Ruby</td>
+<td><code>ruby file</code></td>
+<td>None</td>
+<td>None</td>
+<td>gem and bundler; a gem with a compiled part needs the C/C++ toolchain as well (<code>bcrypt</code> builds)</td>
+</tr>
+<tr>
+<td>Java 25</td>
+<td><code>java file</code> (a single source file)</td>
+<td>None</td>
+<td>None</td>
+<td>None bundled; a project's own Gradle or Maven wrapper runs in a terminal (see <a href="#using-installed-toolchains">Using Installed Toolchains</a>)</td>
+</tr>
+<tr>
+<td>C and C++</td>
+<td>Compiles to a temporary file and runs it</td>
+<td>clangd, through its extension (see <a href="#c-and-c">C and C++</a>)</td>
+<td>None</td>
+<td>None: no CMake or Ninja; <code>make</code> works</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Java here is for compiling and running programs, not an IDE.</strong> The Language
+Support for Java extension from Open VSX installs, and whether it runs has not been measured: it
+starts its server by the JDK's full path, which DexStudio now hands to the system loader when the
+extension uses <code>spawn</code>, <code>execFile</code> or their synchronous forms, but the server needs a great deal of
+memory on a phone, and the JDK cannot start its own helper programs outside a terminal (see
+<a href="#toolchains-must-be-started-by-name">Toolchains Must Be Started by Name</a>). Do not count on error squiggles or
+completion for Java.</p>
+<p><strong>C and C++ have a language server.</strong> The C/C++ toolchain includes <code>clangd</code>, and the clangd
+extension from Open VSX talks to it: see <a href="#c-and-c">C and C++</a>. There is no debugger for either.</p>
+<p><strong>TypeScript.</strong> <code>npm install typescript</code> now installs version 7, whose compiler is a native
+program with no Android build, so <code>npx tsc</code> stops with
+<code>Unable to resolve ... Either your platform is unsupported</code>. Install <code>typescript@6</code> instead, which compiles in JavaScript and works
+here. The editor's own TypeScript checking is separate and is not affected. Node itself runs
+<code>.ts</code> files directly (<code>node file.ts</code>) as long as they use only syntax that can be stripped and
+name the <code>.ts</code> file in every relative import.</p>
+<h3 id="installing-during-first-run">Installing During First Run</h3>
+<p>The Language Picker appears on first launch. Select the languages you want and they
+download in the background. Codex and GitHub Copilot Chat are tools rather than languages, so
+the picker does not offer them; install either from the Toolchains screen, as described in the
+next section.</p>
+<p>Toolchains are never bundled inside the APK. Play Store installs fetch them as
+on-demand asset packs; sideloaded installs download them over HTTPS from this app
+version's GitHub Release when the asset is available, falling back to the
+<a href="https://github.com/rmyndharis/VSCodroid/releases/latest">latest release</a>.
+Either way they land in the app's own storage and survive app updates.
+GitHub Copilot Chat is made for one version of the editor: an update that brings another
+turns it off and says so, and you install it again from the Toolchains screen.</p>
+<h3 id="installing-after-setup">Installing After Setup</h3>
+<p>The Language Picker stops appearing once you answer it with Skip, or with Continue once the
+downloads it started have ended, but the screen it offers stays reachable, by two routes.
+From the editor, run <strong>DexStudio: Manage Toolchains</strong> from the Command Palette
+(<strong>Ctrl+Shift+P</strong>). From
+outside it, <strong>touch and hold the DexStudio icon</strong> (on the home screen or in the app
+drawer) and choose <strong>Manage toolchains</strong>. Both open the same screen, and installing
+and removing work exactly as they do during setup, so a language you skipped is not
+lost.</p>
+<p>The launcher shortcut is there because reaching this screen matters most when the
+editor is the part that will not start, so at least one way in does not depend on it.</p>
+<h3 id="using-installed-toolchains">Using Installed Toolchains</h3>
+<p>New terminals automatically pick up toolchain PATH changes. No app restart is needed.</p>
+<pre><code class="language-bash"># Ruby
+ruby -v
+gem install sinatra
+ruby app.rb
+
+# Java
+javac -version
+javac Main.java
+java Main
+</code></pre>
+<p>A Java project that brings its own build tool runs it from a terminal.
+<code>./gradlew build</code> downloads Gradle on first use and then builds, tests and runs
+the project. Maven's wrapper is started as <code>bash ./mvnw</code>: Android's own <code>sh</code>,
+which runs a <code>#!/bin/sh</code> script here, cannot hold the numbers that script
+computes with and stops with <code>zero divisor</code>. The two keep what they download
+under <code>~/.gradle</code> and <code>~/.m2</code>.</p>
+<p>A command a gem installs (<code>rubocop</code>, <code>rails</code>) lands in a folder that is not on
+the terminal's <code>PATH</code>, so by its bare name it is reachable after you switch away
+from DexStudio and back, or on the next launch, which is when the app lists the
+commands installed so far; by its full path under <code>$GEM_HOME/bin</code> it runs in a
+terminal the moment <code>gem install</code> finishes (see
+<a href="#what-runs-in-the-terminal">What Runs in the Terminal</a>). A program an extension
+starts on its own cannot reach it either way; run <code>ruby -S rubocop</code> there.</p>
+<h3 id="c-and-c">C and C++</h3>
+<p>The <strong>C/C++</strong> toolchain installs clang and lld with the headers they need. In a terminal:</p>
+<pre><code class="language-bash">cat &gt; hello.c &lt;&lt;'EOF'
+#include &lt;stdio.h&gt;
+int main(void) { puts(&quot;hello from C&quot;); return 0; }
+EOF
+cc hello.c -o hello &amp;&amp; ./hello
+
+cat &gt; hello.cpp &lt;&lt;'EOF'
+#include &lt;iostream&gt;
+int main() { std::cout &lt;&lt; &quot;hello from C++\n&quot;; }
+EOF
+c++ hello.cpp -o hello_cpp &amp;&amp; ./hello_cpp
+</code></pre>
+<p><code>cc</code>, <code>gcc</code> and <code>clang</code> compile C; <code>c++</code>, <code>g++</code> and <code>clang++</code> compile C++. All six are clang
+under different names, and <code>gcc</code> and <code>g++</code> are not GNU's compilers. <code>make</code>, which is already
+bundled, finds <code>cc</code> and <code>g++</code> by its own defaults, so a plain <code>Makefile</code> works. <code>ld</code> is lld, and
+<code>ar</code>, <code>ranlib</code>, <code>nm</code>, <code>strip</code>, <code>objdump</code>, <code>objcopy</code>, <code>readelf</code> and <code>size</code> are LLVM's.</p>
+<p><strong>It needs the terminal's exec interceptor.</strong> The compiler starts its linker, and then you start
+the program it built, and both are files in the app's own storage that Android will not run
+directly. The terminal starts them for you through the system's program loader, as described in
+<a href="#what-runs-in-the-terminal">What Runs in the Terminal</a>, and this toolchain has no other way to
+start. So it does not work:</p>
+<ul>
+<li>in a terminal where <code>LD_PRELOAD</code> has been set to <code>null</code>, the switch that section describes,
+  where <code>cc</code> answers <code>Permission denied</code>;</li>
+<li>when an extension starts a compiler through a shell or by its name alone. Started by its full
+  path, without a shell, it is given the terminal's exec interceptor and its own path, which has
+  not been tried with an extension;</li>
+<li>as the command of a <code>"type": "process"</code> task, which is started directly. Use a
+  <code>"type": "shell"</code> task instead.</li>
+</ul>
+<p>A program you compile runs from a terminal the same way, and a C++ program finds its runtime
+library (<code>libc++_shared.so</code>) in the app's own library directory.</p>
+<p><strong>pip.</strong> A package that has no ready-made build and carries a C extension is compiled on the
+device when pip installs it, with the build tools pip fetches for it, so the first one needs a
+network. Python's build settings name <code>aarch64-linux-android-clang</code>, which this toolchain
+provides under that name, and it puts Python's headers where they are looked for, in
+<code>usr/include/python3.14</code>. A large package can take a long time on a phone, and some packages
+need libraries that are not here.</p>
+<p><strong>Language server.</strong> The toolchain includes <code>clangd</code>. Install the toolchain, then the <strong>clangd</strong>
+extension (publisher <code>llvm-vs-code-extensions</code>) from the Extensions view. Open a <code>.c</code> or <code>.cpp</code>
+file and the status bar shows <code>clangd: idle</code> after a moment, with error squiggles, completion
+and hover. If the extension was installed first, run <strong>clangd: Restart language server</strong> from the
+Command Palette once the toolchain is in. An extension starts <code>clangd</code> by itself, so unlike the
+compilers it does not need the terminal's exec interceptor. Without a <code>compile_commands.json</code> or
+a <code>compile_flags.txt</code>, clangd parses each file with its default flags, which is enough for a
+file or two. Giving it your own flags through one of those files is the usual way for a larger
+project, and was not tried here. A toolchain installed before this was added needs installing
+again to get <code>clangd</code>.</p>
+<p><strong>What is not included:</strong> <code>clang-format</code> and the other clang tools; <code>libclang</code>; CMake
+and Ninja; OpenMP (<code>-fopenmp</code>); the sanitizers (<code>-fsanitize=</code>); a debugger; and <code>&lt;spawn.h&gt;</code>, so a
+program that calls <code>posix_spawn</code> does not compile. Programs are built for the phone, as arm64
+Android programs, and for nothing else.</p>
+<p>Newly built C/C++ packs make <code>tmpfile()</code> use <code>TMPDIR</code>, and <code>getpwuid()</code> use <code>HOME</code> and <code>SHELL</code>. Reinstall an older pack to get those header fixes. The <code>P_tmpdir</code> and <code>_PATH_TMP</code> macros still name Termux paths; use <code>getenv("TMPDIR")</code> instead.</p>
+<p><code>make -j4</code> starts four compilers at once, each a process Android counts against its phantom
+process limit (see <a href="#android-phantom-process-limit">Android Phantom Process Limit</a>); <code>make -j2</code> is
+the sensible ceiling on a phone.</p>
+<h3 id="codex">Codex</h3>
+<p>The <strong>Codex</strong> toolchain installs <code>codex</code>, OpenAI's command line coding agent, as a command in the
+terminal. Install it from the Toolchains screen (see <a href="#installing-after-setup">Installing After
+Setup</a>); the first-run picker does not offer it. Installing it does not sign
+you in to anything.</p>
+<pre><code class="language-bash">codex --version
+</code></pre>
+<h4>With the Codex extension</h4>
+<p>The Codex extension from Open VSX, published by OpenAI, carries an engine of its own that cannot start on
+Android, so on its own it does nothing. With the toolchain installed, the app starts the toolchain's engine
+in its place and the extension works: sign in with ChatGPT from its panel, and the agent can create and edit
+files in the project and run commands. The <code>codex</code> command in a terminal shares that sign-in, and
+<code>codex login status</code> says whether it is signed in.</p>
+<p>What to know before using it:</p>
+<ul>
+<li><strong>Space.</strong> The extension is about 420 MB to download and about 1.2 GB once unpacked, on top of the
+  toolchain's 395 MB, and Codex keeps its own data under <code>~/.codex</code>: about 150 MB after a few runs, 50 MB of it
+  a catalogue of plugins it fetches when it first starts. A phone short of space may not have room for the
+  extension, or for the next update of the app once it is installed.</li>
+<li><strong>Approvals.</strong> The engine's own sandbox is not available on Android: <code>codex sandbox</code> answers that it is not
+  supported on this operating system. What is left is the approval prompt. In the runs tried, an edit asked
+  first, and so did a command that would write outside the project folder, while a command inside it ran
+  without asking. A command that is allowed runs with the access the terminal has.</li>
+<li><strong>Follow-up messages.</strong> On an emulator with Android System WebView 134, a follow-up message in an existing
+  chat failed with <code>DisposableStack is not defined</code>, and a new chat for each task worked. Newer WebViews were
+  not tried.</li>
+<li><strong>Processes.</strong> The engine and its helper are two more processes counted against Android's phantom process
+  limit (see <a href="#android-phantom-process-limit">Android Phantom Process Limit</a>) while the engine runs.</li>
+</ul>
+<h3 id="removing-toolchains">Removing Toolchains</h3>
+<p>Open the Toolchains screen by either route in <a href="#installing-after-setup">Installing After
+Setup</a> and remove it there.</p>
+<hr />
+<h2 id="tips-and-tricks">Tips and Tricks</h2>
+<h3 id="tmux-for-persistent-sessions">tmux for Persistent Sessions</h3>
+<p>tmux is bundled and works with real PTY support. Use it for long-running tasks that you want to survive terminal tab closes:</p>
+<pre><code class="language-bash">tmux new-session -s build       # Start a named session
+# Run your long build...
+# Ctrl+B then D to detach (session keeps running)
+tmux attach -t build            # Reattach later
+tmux list-sessions              # See all sessions
+tmux kill-session -t build      # End a session
+</code></pre>
+<p>Note: tmux is a standalone tool, not integrated with VS Code's terminal tabs.</p>
+<h3 id="process-monitor">Process Monitor</h3>
+<p>The status bar shows a phantom process count. This tells you how many background processes DexStudio is using.</p>
+<ul>
+<li>Click the process count to see a detailed process tree in the Output panel.</li>
+<li>Before you open anything, the count is the app's own background processes. Each terminal tab and each running language server adds 1.</li>
+<li>At 10 the monitor warns you and at 14 it reports an error; both offer <strong>Show Details</strong>, which marks the language servers that have sat idle for five minutes or more.</li>
+</ul>
+<h3 id="quick-file-navigation">Quick File Navigation</h3>
+<ul>
+<li><strong>Ctrl+P</strong> then start typing a filename: the fastest way to open files in large projects.</li>
+<li><strong>Ctrl+G</strong> to go to a specific line number.</li>
+<li><strong>Ctrl+Shift+O</strong> to jump to a symbol (function, class) in the current file.</li>
+</ul>
+<h3 id="multi-cursor-editing">Multi-cursor Editing</h3>
+<ul>
+<li><strong>Ctrl+D</strong>: select the next occurrence of the current selection.</li>
+<li><strong>Ctrl+Shift+L</strong>: select all occurrences.</li>
+<li>Hold <strong>Alt</strong> and tap to place additional cursors (on external keyboard).</li>
+</ul>
+<h3 id="zen-mode">Zen Mode</h3>
+<p>Use <strong>View: Toggle Zen Mode</strong> in the Command Palette to enter or leave Zen Mode, a distraction-free fullscreen editing experience. On a hardware keyboard, <strong>Ctrl+K Z</strong> enters it and <strong>Esc Esc</strong> (double Esc) leaves it.</p>
+<h3 id="saving-battery">Saving Battery</h3>
+<ul>
+<li>Close terminals you are not using. Each open terminal is a separate bash process.</li>
+<li>An idle language server is not killed, by a timer or by hand: its extension restarts it within a second. Disabling the extension that starts it is what frees the slot; <strong>DexStudio: Show Process Tree</strong> marks the idle ones.</li>
+<li>Avoid leaving dev servers running in the background when not in use.</li>
+</ul>
+<h3 id="touch-gestures">Touch Gestures</h3>
+<p>The editor, the file tree and the status bar answer the gestures a phone
+expects, but nothing on screen says so. These are the ones that work.</p>
+<p>In a file:</p>
+<ul>
+<li>Tap to place the caret. <strong>Double-tap</strong> to select the word under your finger,
+  <strong>triple-tap</strong> to select the line.</li>
+<li><strong>Drag a selection by its handles.</strong> A selection made by touch shows a handle
+  below each end, or above it where the editor ends just under that line. Drag
+  one and that end follows your finger, at the distance it started from, so the
+  text stays in view, and past the other end the two change places. Hold a
+  handle near the edge of the editor and the text scrolls. A handle whose end is
+  scrolled out of view is hidden until it comes back, and an input of a single
+  line, such as a short commit message, is too small to show any. Shift with the
+  trackpad of the Extra Key Row still extends a selection as before.</li>
+<li><strong>Drag the caret</strong>: put a finger on it or just under it and drag sideways. The
+  caret follows, at the distance your finger started from it. Push the finger
+  toward the top or bottom edge of the editor and the text scrolls; a finger that
+  stays on the first or last visible line does not scroll it, and an editor only
+  a few lines high, such as the one a phone in landscape leaves with the keyboard
+  up, does not scroll at its edges. A drag that starts upward or
+  downward still scrolls, and with text selected or several cursors a drag does
+  nothing to them.</li>
+<li>The soft keyboard comes up for a tap on the text, a line number or the space
+  under the last line, and stays down while you swipe to scroll. Put it away
+  with Back or the hide key in the navigation bar and it stays down until you
+  tap the text again.</li>
+<li>To read a file without the keyboard coming up at all, run <strong>File: Toggle
+  Active Editor Read-only in Session</strong> from the Command Palette, or list the
+  files in the <code>files.readonlyInclude</code> setting. A tap then only moves the
+  caret, and pressing and holding still offers Copy. Run the command again to
+  edit.</li>
+<li><strong>Press and hold</strong> for about a second, then lift, to open the menu: Cut, Copy,
+  Paste, Format Document, Rename Symbol, Go to Definition and the rest. Every
+  item runs on a tap.</li>
+<li>Android's own selection handles and its floating toolbar do not appear over
+  code, because the editor draws its own selection rather than the system's:
+  the handles above are the editor's, and Cut, Copy and Paste are in its menu.</li>
+</ul>
+<p>In a text box, such as the one that renames a file, the search box or Quick Open:</p>
+<ul>
+<li>Tap where you want the caret, also while the whole name is selected.</li>
+<li>Press and hold for Cut, Copy, Paste and Select All.</li>
+</ul>
+<p>In the file tree:</p>
+<ul>
+<li>Press and hold a file for about a second, then lift: Cut, Copy, Rename, Delete
+  and more.</li>
+<li><strong>Paste appears when you hold the destination</strong>: a folder, or the empty space
+  under the last file for the project root. Holding another file shows no Paste,
+  which is how VS Code behaves on a desktop as well.</li>
+<li>So moving a file is: hold it, tap Cut, hold the folder you want it in, tap
+  Paste.</li>
+<li>A file can be dragged in from another app, such as Files beside DexStudio in
+  split screen. Drop it on a folder to copy it there, or on the editor to open
+  it. What you change in a file dropped on the editor is saved where it came
+  from, but only until something else is dragged in: then a save fails with a
+  notice, and <strong>Save As</strong> in it keeps your changes.</li>
+</ul>
+<p>In the status bar:</p>
+<ul>
+<li>On a narrow screen the entries at the right end of the bar do not all fit:
+  line and column, indentation, encoding, line ending and language mode, plus
+  whatever extensions add, such as Go Live. Put a finger on an entry at the
+  right end of the bar and drag to the right to bring the hidden ones into view,
+  then tap one as usual.</li>
+</ul>
+<h3 id="keyboard-tips-for-touch">Keyboard Tips for Touch</h3>
+<ul>
+<li>Connect a Bluetooth keyboard for the best experience with complex editing.</li>
+<li>Without an external keyboard, rely heavily on the Command Palette (<strong>Ctrl+Shift+P</strong>) and the Extra Key Row.</li>
+<li>Pinch-to-zoom is disabled to prevent layout issues; <a href="#text-size">Text Size</a> lists what makes things larger.</li>
+</ul>
+<h3 id="full-screen">Full Screen</h3>
+<p>For more room, hide Android's status and navigation bars: <strong>View &gt; Appearance &gt; Full Screen</strong>, or <strong>View: Toggle Full Screen</strong> in the Command Palette. A swipe from the edge of the screen shows the bars for a moment and they go away again. The same command leaves full screen, and DexStudio keeps the choice for the next launch.</p>
+<p>A camera cutout keeps its band, at the top or at the side when the phone is turned, because the editor cannot go under it. The first time, Android shows its own "Viewing full screen" notice; tap <strong>Got it</strong>. Zen Mode switches full screen on as well and switches it off when it ends, unless you were already in full screen.</p>
+<hr />
+<h2 id="known-limitations">Known Limitations</h2>
+<h3 id="native-npm-packages">Native npm Packages</h3>
+<p>Packages that require C/C++ compilation (node-gyp) fail on DexStudio unless the <a href="#c-and-c">C/C++ toolchain</a> is installed, because there is no C compiler on the device otherwise. This affects packages like <code>better-sqlite3</code>, <code>bcrypt</code>, <code>sharp</code>, <code>canvas</code>, and <code>node-sass</code>. With the toolchain installed the compiler is there, but node-gyp also fetches Node's headers over the network and none of these builds has been tried here, so the alternatives remain the reliable route. Pure JavaScript or WASM alternatives exist for most of them (see the <a href="#package-compatibility">Web Development</a> section).</p>
+<h3 id="python-packages-written-in-c">Python Packages Written in C</h3>
+<p><code>pip</code> is bundled and installs anything written in pure Python. A package with a
+compiled part is different, for two reasons, in the order pip hits them.</p>
+<p>There is often no wheel to download. This interpreter reports its platform as
+<code>android-24-arm64_v8a</code>, which is what it is, and PyPI carries no Android wheels
+for most compiled packages. Pip then falls back to building from source, and
+without the <a href="#c-and-c">C/C++ toolchain</a> there is no C compiler on the device, so that fails
+too. With it installed, pip compiles the extension on the device. The error you see names
+the missing build tool rather than either of these, which is why it reads as
+something you could install your way out of.</p>
+<p>DexStudio points pip at prebuilt Android builds of a few of them, so these
+install like any other package:</p>
+<ul>
+<li><code>numpy</code> 2.5.0</li>
+<li><code>pandas</code> 3.0.5</li>
+<li><code>pydantic-core</code> 2.41.5, which is what <code>pydantic</code> 2.12 needs. The newest
+  <code>pydantic</code> wants a later one, so install it as <code>pip install "pydantic&lt;2.13"</code>.</li>
+<li><code>psutil</code> 7.2.2, which <code>ipykernel</code> needs for Jupyter notebooks</li>
+<li><code>cryptography</code> 51.0.1, with <code>cffi</code> 2.1.1, which it needs to load</li>
+<li><code>bcrypt</code> 5.1.0</li>
+<li><code>argon2-cffi-bindings</code> 26.2.0, which <code>argon2-cffi</code> needs (alongside <code>cffi</code> 2.1.1)</li>
+<li><code>watchfiles</code> 1.3.0, which <code>uvicorn --reload</code> uses</li>
+<li><code>tiktoken</code> 0.14.0, with <code>regex</code> 2026.12.19, which it needs</li>
+</ul>
+<p>Each is available at that version only. <code>lxml</code>, <code>pygame</code>, <code>matplotlib</code>, <code>Pillow</code>,
+<code>PyNaCl</code>, <code>scipy</code> and <code>tokenizers</code> still cannot be installed.</p>
+<p>The setting lives in <code>~/.pip/pip.conf</code>, which DexStudio rewrites on every launch.
+Put your own pip settings in <code>~/.config/pip/pip.conf</code> instead: pip reads it
+afterwards, and any key there overrides the one DexStudio wrote. Two effects of
+DexStudio's setting are worth knowing:</p>
+<ul>
+<li>pip prefers the newest release of any package that has a ready-made build over
+  a newer one it would have to build from source, for every package and not only
+  the ones above. <code>pip install name==&lt;version&gt;</code> asks for a specific release.</li>
+<li>pip reads the page listing those builds on every install, once for each package
+  it looks up. With no network at all that adds a few seconds per package before
+  pip carries on. On a network that blocks github.io without refusing the
+  connection, pip waits out its timeouts instead, about a minute and a half per
+  package, so an install that pulls in many packages can take far longer than
+  usual. To switch it off, for example on such a network or when installing from
+  local files, put <code>find-links =</code> with nothing after it under <code>[global]</code> in
+  <code>~/.config/pip/pip.conf</code>.</li>
+</ul>
+<p><code>turtle</code> and <code>tkinter</code> are not included at all. Tk draws into a desktop window,
+and this app has no window to give it.</p>
+<p>For graphics, the practical route is to write a file and look at it. An image
+preview updates on its own when the file changes, so a program that rewrites a
+PNG or an SVG in the workspace acts as a display you can watch while you edit.
+Python's own <code>zlib</code> is enough to write a PNG with no packages at all. For
+anything interactive, serve it: <code>python3 -m http.server</code> and open the address, as
+in <a href="#dev-server-preview">Dev Server Preview</a> above.</p>
+<h3 id="python-command-line-tools">Python Command-Line Tools</h3>
+<p>Some packages install a command as well as a module: <code>pytest</code>, <code>black</code>, <code>httpie</code>,
+<code>cowsay</code>. In a terminal they work the moment pip finishes, inside or outside a
+virtual environment. Android does not let an app run a program straight out of
+its own storage, and what pip writes is exactly that: a short text file starting
+with <code>#!</code> and the path to the interpreter. So the terminal starts each one
+through the system's own program loader on your behalf (see <a href="#what-runs-in-the-terminal">What Runs in the
+Terminal</a>). You will not notice, except that a
+program asking the system for its own path is told the loader's.</p>
+<p>A program an extension starts on its own does not go through the terminal, and
+there the launcher pip wrote cannot start. The module form works everywhere, so
+use it in any script an extension runs for you:</p>
+<pre><code class="language-bash">python3 -m pytest
+python3 -m black .
+</code></pre>
+<p><code>pip</code> itself is the same shape and is already handled: <code>pip</code> and <code>pip3</code> are set up
+as shell functions that call <code>python3 -m pip</code>, so they work in the terminal
+without anything on your part. A build task that runs outside a shell does not see
+those functions, so write <code>python3 -m pip</code> in <code>tasks.json</code> and in any script.</p>
+<h3 id="the-python-formatter-is-not-in-search-results">The Python Formatter Is Not in Search Results</h3>
+<p>Open a Python file and DexStudio offers to install <strong>Black Formatter</strong> by
+<code>ms-python</code>. Accept it and <code>Format Document</code> works straight away: the extension
+carries its own copy of black, so nothing needs installing with pip.</p>
+<p>The offer exists because the extension cannot be found any other way. Open VSX
+does not return it for a text search, its own API included, so the Extensions view
+cannot surface it however you phrase the query. If you dismissed the offer, ask for
+it by identifier instead:</p>
+<pre><code>@id:ms-python.black-formatter
+</code></pre>
+<p>That returns exactly one result. <code>@id:</code> works for any extension a search does not
+surface; the identifier is the <code>publisher.name</code> pair on its registry page.</p>
+<p>What a search does return is <strong>Black</strong> by <code>mikoz</code>. That one also formats Python,
+but only after you install black yourself:</p>
+<pre><code class="language-bash">pip install black
+</code></pre>
+<p>Until you do, <code>Format Document</code> does nothing at all. There is no error and no
+prompt; the status bar shows "Running black" and stays that way.</p>
+<p>The shortcut for <code>Format Document</code> here is <strong>Ctrl+Shift+I</strong>, not the Shift+Alt+F
+used on the desktop.</p>
+<h3 id="time-zones-in-python">Time Zones In Python</h3>
+<p>A named time zone raises instead of resolving:</p>
+<pre><code class="language-python">&gt;&gt;&gt; from zoneinfo import ZoneInfo
+&gt;&gt;&gt; ZoneInfo(&quot;Asia/Jakarta&quot;)
+zoneinfo._common.ZoneInfoNotFoundError: 'No time zone found with key Asia/Jakarta'
+</code></pre>
+<p><code>zoneinfo</code> reads the operating system's time zone database, from
+<code>/usr/share/zoneinfo</code> and three sibling paths. Android keeps its own database
+somewhere else entirely and ships none of those, so the lookup finds nothing.</p>
+<p>Install the database as a package and it works from then on, including for
+<code>pandas</code>, <code>croniter</code> and anything else that asks <code>zoneinfo</code> for a zone:</p>
+<pre><code class="language-bash">pip install tzdata
+</code></pre>
+<p><code>datetime.now()</code>, <code>time.time()</code> and UTC never needed this. It is named zones only.</p>
+<h3 id="packages-with-prebuilt-binaries">Packages With Prebuilt Binaries</h3>
+<p>Some packages compile nothing. They download a ready-made binary chosen by
+platform name, from a fixed list their own installer carries, and Android is not
+on those lists. The install then stops with a message naming the platform it did
+not recognise, such as <code>Unsupported platform: android arm64 LE</code>. <code>workerd</code>, which
+Cloudflare Workers projects pull in through Wrangler, is one of these.</p>
+<p>Nothing on the device changes that. The Android build is not published, and
+taking the Linux one instead would fail later rather than sooner: it is built
+against a different C library, and an app may not execute a file from its own
+data directory.</p>
+<p><code>npm install --ignore-scripts</code> installs the rest of the tree, so everything that
+does not need that particular binary works. What needs it does not run.</p>
+<p>This is not every package with a native part. Rollup, Rolldown, Lightning CSS and
+oxlint publish Android builds that Node loads as libraries, and npm installs them,
+which is why DexStudio reports the platform it actually is rather than pretending
+to be Linux. esbuild publishes one too, but as a program, and its install step
+runs it. Without the terminal's program loader (see
+<a href="#what-runs-in-the-terminal">What Runs in the Terminal</a>) Android refuses to execute
+it from the app's storage and the install fails; whether esbuild runs through the
+loader has not been measured. Vite 8 does not need esbuild; Vite 7 and older
+depend on it.</p>
+<h3 id="toolchains-must-be-started-by-name">Toolchains Must Be Started by Name</h3>
+<p>Android refuses to execute any file inside an app's data directory, which is where
+installed toolchains live, so every start of one is handed to the system loader
+instead. In a terminal, and in a task the editor runs, the terminal does that for
+any program the shell or the task's command goes on to start (see
+<a href="#what-runs-in-the-terminal">What Runs in the Terminal</a>).
+Everywhere else DexStudio does it two ways: a bash function per command, and a
+small program on <code>PATH</code> that every other kind of start finds.</p>
+<p>So a toolchain command works when it is started by its bare name, whoever starts
+it: typing <code>ruby</code> in a terminal, <code>bash -c</code>, <code>sh -c</code>, a <code>make</code> recipe, an npm
+lifecycle script, a VS Code task of either kind, and a process an extension or a
+language server starts directly.</p>
+<p>What still fails is a start that names a path instead of a command, when the
+start comes from an extension or is the command of a <code>"type": "process"</code> task
+itself:</p>
+<ul>
+<li>an absolute path such as <code>$JAVA_HOME/bin/java</code>, which is not a <code>PATH</code> lookup at all, unless an extension starts it with <code>spawn</code>, <code>execFile</code>, <code>spawnSync</code> or <code>execFileSync</code>, which DexStudio hands to the system loader (see <a href="#extensions-that-bundle-a-compiled-program">Extensions That Bundle a Compiled Program</a>)</li>
+<li>a toolchain that forks its own helper by absolute path, which is what the JDK's <code>lib/jspawnhelper</code> does</li>
+<li><code>jshell</code> started anywhere but bash, because its default engine starts a second JVM that way; the terminal's <code>jshell</code> runs your snippets in its own JVM instead</li>
+<li>a script under the app's storage run by its own path: Android refuses the script file itself, before its <code>#!</code> line is ever read. Run it as <code>ruby script.rb</code> instead</li>
+</ul>
+<p>In a terminal, in a shell task, and in whatever a process task's command starts,
+an absolute path, a forked helper and a script run by its own path all work. A
+toolchain program started by its path there is given what the command of its
+name is given, so <code>$JAVA_HOME/bin/java</code> knows its home and temporary folders
+as <code>java</code> does. A Gradle or Maven wrapper starts Java that way, and so does
+Gradle for every helper it starts.</p>
+<p><code>npm</code> and <code>npx</code> are reached the same two ways: a bash function in a shell, and a
+program on <code>PATH</code> for everything else. So <code>sh -c 'npm -v'</code>, <code>timeout 60 npm install</code>
+and a tool that runs <code>npm install</code> itself all find them, as the terminal does.</p>
+<p>The <a href="#c-and-c">C/C++ toolchain</a> is the one exception, and it is the other way round. Its
+compilers get no bash function and no program on <code>PATH</code>, because starting a compiler through the
+loader by hand makes clang believe it is the loader and look for its headers in the wrong place.
+They are found on <code>PATH</code> like any program and started by the terminal's own exec, so they work in
+a terminal and in a <code>"type": "shell"</code> task. Of what starts a process without a terminal, only an
+extension's start of a compiler by its full path, without a shell, gets the same loader and the
+compiler's own path, which has not been tried with an extension.
+<code>clangd</code> is the exception to the exception: a language client starts it without a terminal, so it
+does get a program on <code>PATH</code>, which hands it the directory of clang's own headers.</p>
+<h3 id="android-phantom-process-limit">Android Phantom Process Limit</h3>
+<p>Android 12 and later enforce a system-wide limit of 32 phantom processes (background processes spawned by apps). DexStudio minimizes its footprint:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Phantom Processes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bootstrap</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Node.js server</td>
+<td>1</td>
+</tr>
+<tr>
+<td>File watcher</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Extension Host</td>
+<td>0 (runs as worker thread)</td>
+</tr>
+<tr>
+<td>ptyHost</td>
+<td>0 (runs as worker thread)</td>
+</tr>
+<tr>
+<td>Each terminal tab</td>
+<td>1 (bash)</td>
+</tr>
+<tr>
+<td>Each language server</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>What the status bar shows on a cold start, before you do anything, is the app's
+own share. Nothing sheds a language server automatically: a killed one
+is restarted by its extension within a second. If you hit the limit (other apps
+compete for the same 32 slots), close unused terminals and disable the extensions
+whose language servers <strong>DexStudio: Show Process Tree</strong> marks idle.</p>
+<h3 id="memory-usage">Memory Usage</h3>
+<p>How much memory DexStudio uses depends mostly on what you open: each terminal and each language server is a process of its own. On devices with 4 GB or less, you may experience occasional restarts under memory pressure. Tips:</p>
+<ul>
+<li>Close browser tabs and other apps to free RAM.</li>
+<li>Limit concurrent terminals to 1-2.</li>
+<li>Language servers are the biggest memory consumers. Nothing sheds them automatically, because their extensions restart them; disable the extensions you are not using. <strong>DexStudio: Show Process Tree</strong> marks the idle ones.</li>
+<li>The TypeScript service may use a third of the RAM, up to 3 GB, or an eighth on devices with 4 GB or less. A project that needs more shows a notice, and <strong>Configure Memory Limit</strong> in it raises the limit. With a limit near what is free, Android can close DexStudio.</li>
+</ul>
+<h3 id="oscpus-returns-empty">os.cpus() Returns Empty</h3>
+<p><code>os.cpus()</code> returns an empty array on Android. This is cosmetic: tools that display CPU core counts may show 0, but actual performance is unaffected.</p>
+<h3 id="microsoft-only-extensions">Microsoft-only Extensions</h3>
+<p>Extensions exclusive to the Microsoft Marketplace (such as Microsoft C/C++ and some other Microsoft-published extensions) are not available on Open VSX. Check Open VSX for community-maintained alternatives. GitHub Copilot Chat is not affected: it is available on demand from the Toolchains screen and works on device after restarting the server.</p>
+<h3 id="claude-code-reports-terminated-by-signal-sigsys">Claude Code Reports "terminated by signal SIGSYS"</h3>
+<p>An Android app may only make the system calls the platform's C library exposes,
+and a call outside that list is not an error a program can recover from: the
+kernel stops it there. The Claude Code extension carries its own program, whose
+runtime asks for <code>epoll_pwait2</code>, and that call is on the list only from Android
+15 onward.</p>
+<p>DexStudio answers that one call itself, so sign-in and everyday use work on
+Android 13 and 14 as well. If the panel still reports
+<code>Claude Code process terminated by signal SIGSYS</code>, or <code>claude</code> in a terminal prints
+<code>Bad system call</code>, a newer release of the extension is asking for a call DexStudio does not
+answer yet. Please report it with your Android version and the extension
+version; there is nothing to change on your side.</p>
+<h3 id="extensions-that-bundle-a-compiled-program">Extensions That Bundle a Compiled Program</h3>
+<p>Extensions written in JavaScript, TypeScript or WebAssembly work. An extension
+that carries a program compiled for desktop Linux may not, and when it does not,
+the way it fails is the real problem: it installs, it shows as enabled in the
+Extensions panel, and then its features are simply absent. No error, no
+notification, nothing on screen. That silence is the editor's own behaviour, not
+a fault in DexStudio: a release build writes an extension's startup failure to a
+log and deliberately raises no notification for it.</p>
+<p>Two walls stand behind this, and they are not the same wall. The first is that
+Android's C library is not the one desktop Linux distributions build against, so
+a whole program compiled for them cannot start here at all. An add-on loaded
+into the editor is the softer case: DexStudio ships a compatibility layer that
+lets add-ons built for desktop Linux load anyway, and the ones inside the app
+depend on it. That layer is generated from the add-ons the app itself carries,
+supplying the library names and the exact functions those ask for, so an add-on
+you install later loads only if what it asks for happens to fall inside that
+same set. An add-on built against GNU's C++ standard library is outside it
+altogether, and even a load that succeeds is not a promise: the two C libraries
+lay some structures out differently, so an add-on can start and then misbehave.</p>
+<p>The second wall is that Android refuses to execute any file inside an app's own
+storage, which is exactly where an installed extension lives, so even a
+correctly built program has to be handed to a loader by something else. In a
+terminal that is done for you (see <a href="#what-runs-in-the-terminal">What Runs in the
+Terminal</a>), but an extension starts its program
+itself, outside any terminal, and that start is not covered.
+DexStudio asks the marketplace for the musl build wherever an extension
+publishes one, which is what makes that route possible at all, but the extension
+itself then has to offer a setting that lets its command be prefixed. Almost
+none do. The Codex extension is handled by the app instead: see <a href="#codex">Codex</a>. So is a
+program built for Android itself that an extension downloads into its storage and then starts with <code>spawn</code>,
+<code>execFile</code> or their synchronous forms: the app hands it to the system loader, which is how the engine of Google
+Antigravity runs (see <a href="#google-antigravity">Google Antigravity</a>), and gives it the terminal's program loader for
+whatever it starts in turn, unless the start names, runs in or searches <code>~/.gemini</code>.</p>
+<p><strong>How to recognise it.</strong> The extension is installed and enabled, its commands are
+missing from the Command Palette or do nothing when run, and the Problems panel
+and status bar stay empty. Run <strong>Developer: Show Logs...</strong> from the Command
+Palette and read the extension host log; the reason is there and nowhere else.</p>
+<p><strong>An example is Kilo Code.</strong> Version 7.8.27 installs and its icon appears in the
+Activity Bar, but its panel stays empty. The log says <code>Activating extension
+kilocode.kilo-code failed</code> with <code>Unsupported platform: android</code>, raised by
+Playwright, a library the extension carries, and the engine program it ships
+needs <code>libstdc++</code>, which DexStudio does not provide. Neither is something to
+change on your side. For an AI assistant that runs here, see <a href="#codex">Codex</a>, or
+install GitHub Copilot Chat from the Toolchains screen.</p>
+<p><strong>One variant is loud rather than silent.</strong> An extension that publishes a
+separate build per platform, with no musl build and no platform-independent one,
+refuses to install at all, with a dialog reading
+<code>The 'publisher.name' extension is not available in DexStudio for the Alpine ARM 64 platform.</code> Alpine is not what
+your phone is running; it is the build DexStudio asks for, for the reason above.
+Read that message as "this extension publishes nothing that can run here".</p>
+<p><strong>What to install instead.</strong> Prefer language support written in JavaScript or
+TypeScript, or compiled to WebAssembly. On an extension's Open VSX page, a
+download list naming several operating systems and processors is certain to be
+shipping a compiled program. A single download covering all platforms is not
+proof of the opposite: some extensions carry a compiled helper inside that one
+package, and the helper is the part that can fail.</p>
+<h3 id="the-interface-follows-your-phones-language">The Interface Follows Your Phone's Language</h3>
+<p>Menus, commands, settings descriptions and dialogs come up in the language the
+phone is set to. There is nothing to turn on and nothing to install: change the
+language in Android's Settings, then start DexStudio.</p>
+<p>Thirteen languages ship inside the app: Chinese (Simplified and Traditional),
+Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese (Brazil),
+Russian, Spanish and Turkish. A phone set to Portuguese gets the Brazilian
+translation wherever it is, because that is the only Portuguese the editor has
+been translated into. Any other language leaves the interface in English.</p>
+<p>The translations are the ones the desktop editor uses, built into the app from
+Microsoft's <code>vscode-loc</code> packs. A display-language pack from Open VSX is neither
+needed nor used, and installing one adds no language to the list above.</p>
+<p>DexStudio's own screens follow the same list: the setup progress, the toolchain
+picker, and the notifications and dialogs the app puts on screen are translated
+into those thirteen languages too. On Android 13 and later they can be set
+separately from the phone, under Settings, Apps, DexStudio, Language, and the
+editor follows that choice as well. Android 10, 11 and 12 have no such setting, so
+there the app and the editor follow the phone's language.</p>
+<p>DexStudio's own commands, settings and the Get Started walkthrough are
+translated into the same thirteen languages. An extension you install from Open
+VSX carries its own translations if its author wrote any, and English if not.</p>
+<p>Two things stay English whatever the phone is set to. The occasional editor
+string the translation packs do not cover, roughly one in fifty. And the
+messages an extension shows while it is running, DexStudio's own included: what
+is translated for an extension is what its manifest declares, its commands and
+its settings, while the notices it puts on screen as it works are written into
+its code. The exceptions are DexStudio's two notices about the Google Antigravity
+engine: the one that says what turning the engine on exposes, translated with its
+buttons, and the one that names a settings file whose error keeps the engine off.</p>
+<p>Changing the language while DexStudio is running takes effect on the spot: the
+editor reloads in the new one. What does not change is anything already written,
+including the terminal's output and the app's own notifications from before the
+change.</p>
+<h3 id="no-multi-window">No Multi-window</h3>
+<p>VS Code's web client runs as a single window. You cannot open multiple VS Code windows side by side. However, you can use Android's split-screen mode to pair DexStudio with another app (like a browser for previewing).</p>
+<h3 id="a-program-changes-a-device-folder-while-it-opens">A Program Changes a Device Folder While It Opens</h3>
+<p>While a device folder is opening, DexStudio shows a progress dialog and records what a program that was already running, such as a terminal command, changes in the folder's copy, then sends it once the folder is open: a file or folder it deletes is deleted on the device too, also one it renamed first, through the same checks as a delete in the editor, a file it saves is sent, and a folder it renames is renamed on the device, with what was saved in it. The folder already open is recorded the same way while you open another one: if that other folder does not open, what a program changed in the folder already open in the meantime is sent once DexStudio watches it again, and if it does open, those changes are ones made while the folder was closed, as described below. Some changes are not carried through then. A change inside a folder that appeared on the device since the folder was last opened is not seen: a file saved there reaches the device at its next save or the next open, and a file deleted there comes back at the next open. A file deleted during that time stays on the device, with a notice, when DexStudio has never read the whole of that file: each open reads up to about 64 MB of the files it kept from before, so in a large folder this can take a few opens. A folder it moves out of the folder stays on the device and comes back at the next open. If sending these changes fails partway, a notice says so, and for the folder already open it says they were made while another folder was opening: a file saved then reaches the device at its next save, a file deleted then may come back at the next open, and a folder renamed then keeps its old name on the device. Closing the folder, opening another, or closing DexStudio itself (for example by swiping it away from the recent apps) before they are all sent, or before the folder has finished opening, leaves what was not sent as a change made while the folder was closed, without a notice: a file saved then reaches the device at the next open, and a file deleted then is deleted on the device at the next open, through the same checks. Nothing is lost. Start such commands after the dialog has closed.</p>
+<h3 id="a-program-writes-a-file-while-its-folder-opens">A Program Writes a File While Its Folder Opens</h3>
+<p>When opening a device folder brings in a newer copy of a file you already have and a program saves into that file in the same moment, the save is kept beside it as <code>&lt;name&gt;.local-&lt;time&gt;</code>, in the editor and in the device folder, and a notice says so. If the storage is full, as much of the save as could be copied is kept under that name and a notice says the save could not be kept whole. Three cases are not covered, each within a fraction of a second of the newer copy going in: a save into the old file made just after DexStudio has looked at it for the last time, a save made by renaming a finished file over the name, and a file a program creates at the name of one the folder is bringing in for the first time. In those, what the program wrote goes. Let such programs finish before you open the folder.</p>
+<h3 id="saving-a-download-over-an-existing-file">Saving a Download Over an Existing File</h3>
+<p>A download saved over a file that already exists is copied in two steps, and Android offers no way to replace a document in one. If the storage fails in the middle of the second step, for example a memory card is removed or a cloud drive reports an error, that file can be left partly overwritten. A copy that runs out of room is reported as failed. Download to a new name when the destination is removable or on a cloud drive.</p>
+<h3 id="storage">Storage</h3>
+<p>Core installation extracts approximately 353 MB to internal storage. With Ruby and Java installed, expect around 590 MB, and about 870 MB with C/C++ as well. The Codex toolchain adds about 395 MB. GitHub Copilot Chat adds about 44 MB. The core figure, which the totals include, is the size of its files; on disk they take more, because the filesystem allocates every file and directory in whole blocks. Setup counts that allocation for each file it is about to write and adds a small working margin, which is why it needs about 487 MB free before it starts. If it refuses, it asks for the shortfall it measured rather than the whole figure, so a device part of the way through is asked only for what is missing. Beyond it, keep a few hundred MB free for node_modules, build artifacts and caches.</p>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3 id="blank-screen-on-launch">Blank Screen on Launch</h3>
+<p>If the app shows a blank screen after opening:</p>
+<ol>
+<li>Wait 10-15 seconds: the Node.js server may still be starting.</li>
+<li>If it persists, force-close the app and reopen it. As it opens, the app checks the
+   files the editor cannot start without and puts back one that is damaged.</li>
+<li>If the issue continues, clearing app data forces a fresh extraction. <strong>Read the
+   warning below before you do it.</strong></li>
+</ol>
+<blockquote>
+<p><strong>Clearing app data deletes every project in <code>~/projects/</code>.</strong></p>
+<p>On a new install <code>~/projects/</code> is inside the app's internal storage, which
+Clear Data wipes along with everything else, and nothing is backed up. An
+install from before 1.2.0 that already had a projects directory in the app's
+area of shared storage (<code>Android/data/com.dexstudio/files/projects</code>) keeps
+using it, and Clear Data wipes that too. New installs stopped using that
+location because shared storage cannot hold a symbolic link, so <code>npm install</code>
+failed there on the first package that ships an executable.</p>
+</blockquote>
+<p>Rescue anything unsaved first. Which route is open to you depends on whether the
+editor still works, and on a blank screen it does not:</p>
+<p><strong>If the editor will not open</strong>, nothing outside the app reaches a new install's
+projects: internal storage is not exposed over USB or MTP, and <code>adb pull</code> cannot
+read it from a release build. What is left:</p>
+<ul>
+<li>A debug build is readable with <code>adb shell run-as com.dexstudio.debug</code>, and its
+  projects can be copied out from there. The release builds refuse <code>run-as</code>.</li>
+<li>An install that still keeps its projects on shared storage can be read as
+  before, with USB debugging on:</li>
+</ul>
+<p><code>adb pull /storage/emulated/0/Android/data/com.dexstudio/files/projects</code></p>
+<p>Some devices also expose that path over MTP when plugged in.</p>
+<p>Everything else needs the editor, which is why the routes below are worth taking
+before a screen goes white rather than after.</p>
+<p><strong>If the editor does open</strong> and you are clearing data for some other reason, two
+in-app routes exist:</p>
+<ul>
+<li>Push to a remote, if the project is a git repository. This is the only route
+  that preserves history.</li>
+<li>Or run <strong>DexStudio: Open Folder from Device</strong> from the Command Palette
+  (<strong>Ctrl+Shift+P</strong>), choose a folder outside the app such as Documents, and copy
+  your work there. A folder opened that way lives outside the app's storage, so
+  Clear Data does not touch it. Device-folder sync skips directories named
+  <code>.git</code>, <code>.env</code>, <code>node_modules</code>, <code>.gradle</code>, <code>.idea</code>, <code>venv</code>, <code>.venv</code> and
+  <code>__pycache__</code>.
+  An ordinary <code>.env</code> file is copied, including any configuration or secrets it
+  contains. This rescues your files, but the excluded <code>.git</code> directory means it
+  does not preserve repository history.</li>
+</ul>
+<p>Then clear app data from Settings &gt; Apps &gt; DexStudio &gt; Clear Data and relaunch.</p>
+<h3 id="terminal-commands-not-found">Terminal Commands Not Found</h3>
+<p>If <code>node</code>, <code>python3</code>, <code>git</code>, or other tools show "command not found":</p>
+<ol>
+<li>Open a new terminal tab. PATH is set up when a new bash session starts.</li>
+<li>Verify the tool exists: <code>ls -la $(which node)</code> (should point to the bundled binary).</li>
+<li>If the issue persists, close the app completely and reopen.</li>
+</ol>
+<p>When <code>~/.bashrc</code>, <code>~/.bash_profile</code>, <code>~/.tmux.conf</code> or <code>~/.ssh/config</code> is a link to a file that does not exist, in a folder that does, DexStudio creates that file with its own setup at the next launch; make the file exist with your own text to keep it.</p>
+<h3 id="permission-denied-on-a-file-in-downloads">Permission Denied on a File in Downloads</h3>
+<p><code>cp</code>, <code>cat</code> and other terminal commands answer <code>Permission denied</code> for a file
+the browser or another app saved in Downloads, Documents or elsewhere in shared
+storage. <code>cp</code> names the destination in that message, which makes the project
+folder look like the problem; it is the file being read. Unless you have given
+DexStudio All files access, Android hides those files from it, so in the
+terminal <code>ls /sdcard/Download</code> lists only the files DexStudio saved there
+itself.</p>
+<p>Bring the file inside instead:</p>
+<ul>
+<li>In the Explorer, long-press a folder or the empty area below the files and
+  choose <strong>Upload...</strong>, then pick the file. This reaches a file that sits
+  directly in Downloads.</li>
+<li>Or run <strong>DexStudio: Open Folder from Device</strong> and allow the folder that holds
+  the files, as <a href="#opening-files-and-folders">Opening Files and Folders</a>
+  describes. A terminal opened there copies in both directions:
+  <code>cp name.txt ~/projects/</code> and <code>cp ~/projects/name.txt .</code>.</li>
+<li>Or switch on All files access with <strong>DexStudio: Allow All Files Access</strong>, as
+  <a href="#opening-files-and-folders">Opening Files and Folders</a> describes. The
+  terminal then reads and writes shared storage itself.</li>
+</ul>
+<p>Android has no <code>/tmp</code> either, so a command that writes there answers the same
+way; use <code>$TMPDIR</code>.</p>
+<h3 id="extensions-not-installing">Extensions Not Installing</h3>
+<ol>
+<li>Check your internet connection: extension search and download require connectivity.</li>
+<li>Search directly on <a href="https://open-vsx.org">open-vsx.org</a> to verify the extension exists there.</li>
+<li>Some extensions require a newer editor than the one you have. Run <strong>About</strong> from the Command Palette (<code>Ctrl+Shift+P</code>) to see which version DexStudio is built on and compare it with the extension's requirement on open-vsx.org. Marketplace installation selects a compatible release when one is available and refuses the install otherwise. A VSIX requiring a newer editor is also refused; choose an older compatible version.</li>
+</ol>
+<h3 id="npm-install-fails">npm Install Fails</h3>
+<p>If <code>npm install</code> fails with errors:</p>
+<ul>
+<li><strong>EACCES / permission errors</strong> can mean an install step tried to run a program the package downloaded, which Android does not allow inside the app's storage; esbuild is one such package (see <a href="#packages-with-prebuilt-binaries">Known Limitations</a>). If it is about writing a file or folder (<code>mkdir</code>, <code>open</code>) rather than running a program, make sure you are working inside <code>~/projects/</code> or your home directory, not in a system path.</li>
+<li><strong>node-gyp / compilation errors</strong>: the package requires native compilation. Use a pure JS alternative (see <a href="#native-npm-packages">Known Limitations</a>).</li>
+<li><strong>Unsupported platform errors</strong> come from a package whose prebuilt binaries have no Android build, so there is nothing to install (see <a href="#packages-with-prebuilt-binaries">Known Limitations</a>).</li>
+<li><strong>Network timeout</strong>: check your internet connection. npm uses <code>--prefer-offline</code> by default, so cached packages install without network.</li>
+</ul>
+<h3 id="java-a-build-tool-stops">Java: a Build Tool Stops</h3>
+<ul>
+<li><strong><code>zero divisor</code> from <code>./mvnw</code></strong>: start Maven's wrapper as <code>bash ./mvnw</code>. The script is written for a <code>sh</code> with larger numbers than Android's own; see <a href="#using-installed-toolchains">Using Installed Toolchains</a>.</li>
+</ul>
+<h3 id="python-installed-and-then-something-fails">Python: Installed, and Then Something Fails</h3>
+<ul>
+<li><strong><code>bad interpreter: Permission denied</code></strong> from a command pip installed (<code>pytest</code>, <code>black</code>, <code>httpie</code>) when something other than a terminal or a task starts it, such as an extension running it on its own. Run it as a module there, <code>python3 -m pytest</code>, which works everywhere. In a terminal the command itself works the moment pip finishes; the same message there means the terminal's program loader is switched off, so check <code>terminal.integrated.env.linux</code> in the Remote settings tab (see <a href="#what-runs-in-the-terminal">What Runs in the Terminal</a>). The message names <code>python3</code> because the one-line launcher pip wrote could not start, not because Python is broken.</li>
+<li><strong><code>Format Document</code> does nothing in a <code>.py</code> file</strong> and the status bar sticks on "Running black". That is the formatter a marketplace search finds, which needs black installed separately (<code>pip install black</code>) and says nothing when it is missing. Opening a Python file offers you one that needs no pip step; see <a href="#the-python-formatter-is-not-in-search-results">The Python Formatter Is Not in Search Results</a>.</li>
+<li><strong><code>ZoneInfoNotFoundError</code></strong> from <code>zoneinfo</code>, <code>pandas</code> or anything that resolves a named time zone. <code>pip install tzdata</code> and it works from then on; see <a href="#time-zones-in-python">Time Zones In Python</a>.</li>
+<li><strong><code>ModuleNotFoundError: No module named 'tkinter'</code></strong> (or <code>'turtle'</code>), including from a package built on them such as <code>customtkinter</code>. Neither is included, and pip cannot add them: <code>pip install tkinter</code> finds no such package, and <code>pip install tk</code> installs an unrelated one. To show graphics, write a PNG or an SVG and keep it open in a preview, or serve a page and open it in the browser; see <a href="#python-packages-written-in-c">Python Packages Written in C</a>.</li>
+</ul>
+<h3 id="git-pushpull-fails">Git Push/Pull Fails</h3>
+<ul>
+<li><strong>Permission denied (publickey)</strong>: generate an SSH key with <code>ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519</code> in the terminal and add it to your GitHub/GitLab account. The <code>-f</code> is required; see <a href="#generating-an-ssh-key">Generating an SSH Key</a> for why.</li>
+<li><strong>SSL certificate error</strong>: the CA bundle the terminal uses is built from your device's own trust store: the system roots, plus any certificate authority you installed yourself through Android Settings, under the CA-certificate flow in the device's security settings. git, Python, pip, Ruby and the bundled Node.js (<code>npm</code> included, when the bundle file is present) are all given it, so a private or corporate CA works for <code>git clone</code>, <code>pip install</code> and <code>npm install</code> alike, from the next time you open the app: the bundle is rebuilt at launch, not while the app is running. If you would rather not install a CA on the device, an SSH remote (<code>git@</code>) instead of <code>https://</code> is still the shortest route to an internal host. Two things that bundle does not reach: pages loaded inside the editor, which use the system roots only, and the optional Java 25 toolchain, which reads its own keystore at <code>$JAVA_HOME/lib/security/cacerts</code>. To add a private CA for Java, import its PEM file in the terminal with <code>keytool -importcert -cacerts -alias my-ca -file ~/ca.pem -storepass changeit -noprompt</code> (import one certificate per file under a distinct <code>-alias</code>; removing and reinstalling the Java 25 toolchain replaces <code>cacerts</code>, so repeat the import afterwards). Turning a system root off in Android Settings drops it from the bundle at the next launch for <code>git</code>, Python, <code>curl</code>, Ruby and Node.js (<code>https</code> and <code>npm</code>), whereas <code>pip</code> (which also loads its vendored <code>certifi</code> bundle), the extension host's <code>fetch</code> and WebSocket client (which merge Node's compiled-in root list with the bundle), and Java 25 (<code>cacerts</code>) keep trusting roots that remain in their own built-in lists.</li>
+</ul>
+<h3 id="app-uses-too-much-storage">App Uses Too Much Storage</h3>
+<p>To reclaim space:</p>
+<pre><code class="language-bash"># Clear npm cache
+npm cache clean --force
+
+# Remove node_modules from old projects
+rm -rf ~/projects/old-project/node_modules
+
+# Clear pip cache
+python3 -m pip cache purge
+
+# Check disk usage
+du -sh ~/projects/*
+du -sh ~/.dexstudio/extensions/*
+</code></pre>
+<p>To remove an installed toolchain, run <strong>DexStudio: Manage Toolchains</strong> from the
+Command Palette, or touch and hold the app icon and choose <strong>Manage toolchains</strong>;
+see <a href="#installing-after-setup">Installing After Setup</a>.</p>
+<h3 id="app-crashes-or-restarts-unexpectedly">App Crashes or Restarts Unexpectedly</h3>
+<p>This is usually caused by Android's memory management killing background processes:</p>
+<ol>
+<li>Close other apps to free RAM.</li>
+<li>Reduce the number of open terminal tabs.</li>
+<li>Check the process monitor in the status bar: if phantom count is high, close unused terminals.</li>
+<li>On devices with 4 GB RAM or less, consider keeping only one project open at a time.</li>
+<li>If it keeps happening, send a report; see <a href="#sending-a-bug-report">Sending a Bug Report</a>.</li>
+</ol>
+<h3 id="settings-or-sign-ins-missing-after-a-start">Settings or Sign-ins Missing After a Start</h3>
+<p>The editor's page lives at a local address, <code>127.0.0.1</code> and a port, and the
+editor keeps your settings, sign-ins and open files under that address. If
+another app is using the port when DexStudio starts, the editor opens on another
+port for that session and says so. Your settings, sign-ins and open files are
+then not shown, but they are not lost:</p>
+<ol>
+<li>Close the app that uses the port, if you know which one it is.</li>
+<li>Tap <strong>Stop Server</strong> on the notice that says so, or in DexStudio's notification, then
+   open DexStudio again. If the notice is gone and you turned notifications off for
+   DexStudio, use <strong>Force stop</strong> for DexStudio in the system's app settings instead. Every
+   start tries the usual port first.</li>
+<li>What you change in such a session stays with the other port, and comes back
+   only if a later start has to use that port again. Save your files before you
+   stop.</li>
+</ol>
+<h3 id="dev-server-not-accessible-in-browser">Dev Server Not Accessible in Browser</h3>
+<p>If the preview tab or the device browser opens but the page does not load:</p>
+<ol>
+<li>Verify the server is running in the terminal (check for errors).</li>
+<li>Tap the globe icon in the status bar (or run <strong>DexStudio: Open Local Server in Browser</strong>) to pick an active local server or reopen the last opened URL directly in your device browser. <strong>DexStudio: Open in Browser</strong> also remembers the last URL you opened. <code>http://localhost:PORT</code> and
+   <code>http://127.0.0.1:PORT</code> reach the same loopback server, and either works.
+   <code>0.0.0.0</code> is an address to bind to, not one to browse to.</li>
+<li>To reach the server from <strong>another device</strong> on the same network, restart it
+   bound to every interface (<code>--host 0.0.0.0</code> for Vite, <code>-H 0.0.0.0</code> for
+   Next.js, <code>--bind 0.0.0.0</code> for Python) and run <strong>DexStudio: Serve on Network</strong>
+   from the Command Palette for the address the other device should use.</li>
+</ol>
+<h3 id="webview-crash-recovery">WebView Crash Recovery</h3>
+<p>If the editor UI crashes but the app stays open, DexStudio automatically recovers the WebView and reconnects to the running server. Your terminal sessions and unsaved work in the editor state are preserved.</p>
+<p>Recovery is bounded, because reloading a page that is itself the cause only repeats the crash. Three crashes inside a minute are recovered from as normal; a fourth stops the automatic reload and puts up a page saying so, with a <strong>Try again</strong> button that reloads the editor when you are ready. The server keeps running behind it either way, so nothing needs force-closing.</p>
+<h3 id="sending-a-bug-report">Sending a Bug Report</h3>
+<p>If the editor freezes, reloads by itself or the app closes, run <strong>DexStudio: Copy Bug Report</strong> from the Command Palette once the editor is back. The report opens in a new editor tab: the device and app version, how Android recorded the app's recent exits (one it declared not responding shows as <code>ANR</code>, one closed to free memory as <code>LOW_MEMORY</code>), each time the process that draws the editor died, the newest crash logs and the last 200 lines of the server log. Nothing is sent anywhere.</p>
+<p>Read it before you share it. The server log can name your files and folders, and you can delete any line you want kept private. Then tap <strong>Copy</strong> in the notification that comes with it, or <strong>Copy Bug Report</strong> in the status bar, which stays there while the report is open, and paste the report into an issue at <a href="https://github.com/gestontech/DexStudio/issues">github.com/gestontech/DexStudio/issues</a>.</p>
+<hr />
+<p><em>DexStudio is built from the MIT-licensed Code - OSS source code. Not affiliated with or endorsed by Microsoft Corporation. "Visual Studio Code" and "VS Code" are trademarks of Microsoft. Uses Open VSX extension registry, not Microsoft Marketplace.</em></p>
+      </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="./">
+          <img src="assets/dexstudio.png" alt="" width="128" height="128">
+          DexStudio
+        </a>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="guide.html">User guide</a>
+        <a href="privacy-policy.html">Privacy policy</a>
+        <a href="https://github.com/gestontech/DexStudio">Source <span class="stars" hidden><span data-live="stars"></span><span class="sr"> stars</span></span></a>
+        <a href="changelog.html">Release notes</a>
+        <a href="https://github.com/gestontech/DexStudio/actions">Downloads</a>
+        <a href="https://github.com/gestontech/DexStudio/issues">Report an issue</a>
+      </nav>
+    </div>
+    <p class="disclaimer">
+      DexStudio is not affiliated with or endorsed by Microsoft Corporation.
+      "Visual Studio Code" and "VS Code" are trademarks of Microsoft. Built from
+      the MIT-licensed Code&nbsp;-&nbsp;OSS source code, and using the Open VSX
+      extension registry rather than the Microsoft Marketplace.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
