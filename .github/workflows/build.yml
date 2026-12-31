@@ -24,6 +24,10 @@ concurrency:
 permissions:
   contents: read
 
+# Official Termux CDN: the default third-party mirror can lag behind.
+env:
+  TERMUX_MIRROR: https://packages-cf.termux.dev/apt/termux-main
+
 jobs:
   codeoss:
     uses: ./.github/workflows/codeoss-build.yml
