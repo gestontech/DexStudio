@@ -1,0 +1,155 @@
+{
+  "name": "dexstudio-saf-bridge",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "1.14.0",
+  "publisher": "dexstudio",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "browser": "./extension.js",
+  "l10n": "./l10n",
+  "contributes": {
+    "commands": [
+      {
+        "command": "dexstudio.openFolderFromDevice",
+        "title": "%command.openFolderFromDevice%"
+      },
+      {
+        "command": "dexstudio.openRecentFolder",
+        "title": "%command.openRecentFolder%"
+      },
+      {
+        "command": "dexstudio.openInBrowser",
+        "title": "%command.openInBrowser%"
+      },
+      {
+        "command": "dexstudio.generateSshKey",
+        "title": "%command.generateSshKey%"
+      },
+      {
+        "command": "dexstudio.copySshPublicKey",
+        "title": "%command.copySshPublicKey%"
+      },
+      {
+        "command": "dexstudio.showStorageUsage",
+        "title": "%command.showStorageUsage%"
+      },
+      {
+        "command": "dexstudio.manageDeviceFolders",
+        "title": "%command.manageDeviceFolders%"
+      },
+      {
+        "command": "dexstudio.manageTrustedFolders",
+        "title": "%command.manageTrustedFolders%"
+      },
+      {
+        "command": "dexstudio.clearCaches",
+        "title": "%command.clearCaches%"
+      },
+      {
+        "command": "dexstudio.allowAllFilesAccess",
+        "title": "%command.allowAllFilesAccess%"
+      },
+      {
+        "command": "dexstudio.manageToolchains",
+        "title": "%command.manageToolchains%"
+      },
+      {
+        "command": "dexstudio.runInTermux",
+        "title": "%command.runInTermux%"
+      },
+      {
+        "command": "dexstudio.toggleExtraKeyRow",
+        "title": "%command.toggleExtraKeyRow%"
+      },
+      {
+        "command": "dexstudio.arrowKeyLayout",
+        "title": "%command.arrowKeyLayout%"
+      },
+      {
+        "command": "dexstudio.uiScale",
+        "title": "%command.uiScale%"
+      },
+      {
+        "command": "dexstudio.about",
+        "title": "%command.about%"
+      },
+      {
+        "command": "dexstudio.copyBugReport",
+        "title": "%command.copyBugReport%"
+      },
+      {
+        "command": "dexstudio.runFile",
+        "title": "%command.runFile%",
+        "icon": "$(play)"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "dexstudio.runFile",
+          "group": "navigation@0",
+          "when": "resourceLangId =~ /^(javascript|typescript|ruby|java|c|cpp|shellscript)$/ && resourceExtname =~ /^\\.(js|mjs|cjs|ts|mts|cts|rb|java|c|cc|cpp|cxx|c\\+\\+|sh|bash)$/ && resourceScheme =~ /^(file|vscode-remote)$/ && !isInDiffEditor && shellExecutionSupported"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "dexstudio.runFile",
+          "when": "resourceLangId =~ /^(javascript|typescript|ruby|java|c|cpp|shellscript)$/ && resourceExtname =~ /^\\.(js|mjs|cjs|ts|mts|cts|rb|java|c|cc|cpp|cxx|c\\+\\+|sh|bash)$/ && resourceScheme =~ /^(file|vscode-remote)$/ && !isInDiffEditor && shellExecutionSupported"
+        }
+      ],
+      "statusBar/remoteIndicator": [
+        {
+          "command": "dexstudio.openFolderFromDevice",
+          "group": "remote_10_dexstudio_folder"
+        },
+        {
+          "command": "dexstudio.openRecentFolder",
+          "group": "remote_10_dexstudio_folder"
+        },
+        {
+          "command": "dexstudio.toggleExtraKeyRow",
+          "group": "remote_20_dexstudio_keys"
+        },
+        {
+          "command": "dexstudio.arrowKeyLayout",
+          "group": "remote_20_dexstudio_keys"
+        },
+        {
+          "command": "dexstudio.about",
+          "group": "remote_90_dexstudio_about"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "DexStudio",
+      "properties": {
+        "dexstudio.runFile.cFlags": {
+          "type": "string",
+          "default": "",
+          "restricted": true,
+          "description": "%config.runFile.cFlags%"
+        },
+        "dexstudio.runFile.cppFlags": {
+          "type": "string",
+          "default": "",
+          "restricted": true,
+          "description": "%config.runFile.cppFlags%"
+        }
+      }
+    },
+    "viewsWelcome": [
+      {
+        "view": "explorer",
+        "contents": "%viewsWelcome.explorer.deviceFolder%"
+      }
+    ]
+  }
+}

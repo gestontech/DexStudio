@@ -1,0 +1,6 @@
+{
+  "displayName": "DexStudio Serve on Network",
+  "description": "Shows the address other devices can use to reach a dev server running on this device",
+  "command.serveOnNetwork": "DexStudio: Serve on Network",
+  "command.openLocalServer": "DexStudio: Open Local Server in Browser"
+}

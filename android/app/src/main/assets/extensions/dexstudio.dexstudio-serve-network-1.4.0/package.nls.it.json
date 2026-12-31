@@ -1,0 +1,6 @@
+{
+  "displayName": "DexStudio Pubblica in rete",
+  "description": "Mostra l'indirizzo con cui altri dispositivi possono raggiungere un server di sviluppo in esecuzione su questo dispositivo",
+  "command.serveOnNetwork": "DexStudio: Pubblica in rete",
+  "command.openLocalServer": "DexStudio: Apri server locale nel browser"
+}

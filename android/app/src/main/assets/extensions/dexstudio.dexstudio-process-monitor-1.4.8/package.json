@@ -1,0 +1,48 @@
+{
+  "name": "dexstudio-process-monitor",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "1.4.8",
+  "publisher": "dexstudio",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "l10n": "./l10n",
+  "contributes": {
+    "commands": [
+      {
+        "command": "dexstudio.showProcesses",
+        "title": "%command.showProcesses%"
+      }
+    ],
+    "configuration": {
+      "title": "DexStudio",
+      "properties": {
+        "dexstudio.server.heapCeilingMb": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": null,
+          "scope": "machine",
+          "minimum": 256,
+          "maximum": 1536,
+          "markdownDescription": "%config.server.heapCeilingMb%"
+        },
+        "dexstudio.antigravity.runEngine": {
+          "type": "boolean",
+          "default": false,
+          "scope": "machine",
+          "markdownDescription": "%config.antigravity.runEngine%"
+        }
+      }
+    }
+  }
+}

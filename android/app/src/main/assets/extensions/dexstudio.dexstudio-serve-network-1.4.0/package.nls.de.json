@@ -1,0 +1,6 @@
+{
+  "displayName": "DexStudio Im Netzwerk bereitstellen",
+  "description": "Zeigt die Adresse, unter der andere Geräte einen Entwicklungsserver auf diesem Gerät erreichen",
+  "command.serveOnNetwork": "DexStudio: Im Netzwerk bereitstellen",
+  "command.openLocalServer": "DexStudio: Lokalen Server im Browser öffnen"
+}

@@ -1,0 +1,6 @@
+{
+  "displayName": "DexStudio ネットワークで公開",
+  "description": "このデバイスで動いている開発サーバーに他のデバイスから接続するためのアドレスを表示します",
+  "command.serveOnNetwork": "DexStudio: ネットワークで公開",
+  "command.openLocalServer": "DexStudio: ローカルサーバーをブラウザーで開く"
+}

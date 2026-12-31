@@ -1,0 +1,6 @@
+{
+  "displayName": "DexStudio Sdílet v síti",
+  "description": "Ukáže adresu, na které ostatní zařízení dosáhnou na vývojový server běžící v tomto zařízení",
+  "command.serveOnNetwork": "DexStudio: Sdílet v síti",
+  "command.openLocalServer": "DexStudio: Otevřít místní server v prohlížeči"
+}

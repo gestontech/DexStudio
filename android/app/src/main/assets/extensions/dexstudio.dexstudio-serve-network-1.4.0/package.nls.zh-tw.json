@@ -1,0 +1,6 @@
+{
+  "displayName": "DexStudio 在網路上提供服務",
+  "description": "顯示其他裝置可以用來連到本裝置上開發伺服器的位址",
+  "command.serveOnNetwork": "DexStudio: 在網路上提供服務",
+  "command.openLocalServer": "DexStudio: 在瀏覽器中開啟本機伺服器"
+}

@@ -1,0 +1,6 @@
+{
+  "displayName": "DexStudio Diffuser sur le réseau",
+  "description": "Affiche l'adresse par laquelle d'autres appareils peuvent atteindre un serveur de développement lancé sur cet appareil",
+  "command.serveOnNetwork": "DexStudio: Diffuser sur le réseau",
+  "command.openLocalServer": "DexStudio: Ouvrir le serveur local dans le navigateur"
+}

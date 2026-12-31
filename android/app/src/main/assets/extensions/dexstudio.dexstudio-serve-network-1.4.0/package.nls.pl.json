@@ -1,0 +1,6 @@
+{
+  "displayName": "DexStudio Udostępnij w sieci",
+  "description": "Pokazuje adres, pod którym inne urządzenia dosięgną serwera deweloperskiego działającego na tym urządzeniu",
+  "command.serveOnNetwork": "DexStudio: Udostępnij w sieci",
+  "command.openLocalServer": "DexStudio: Otwórz serwer lokalny w przeglądarce"
+}
