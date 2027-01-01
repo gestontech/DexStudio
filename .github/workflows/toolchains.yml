@@ -53,5 +53,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="v$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' android/app/build.gradle.kts)"
-          gh release create "$tag" toolchain-zips/* --target "$GITHUB_SHA" --title "$tag" --notes "Langages DexStudio" --latest
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" toolchain-zips/* --clobber
+          else
+            gh release create "$tag" toolchain-zips/* --target "$GITHUB_SHA" --title "$tag" --notes "Langages DexStudio" --latest
+          fi
 # FIN DU FICHIER
