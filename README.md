@@ -324,5 +324,5 @@ That licence does not extend to the third-party components DexStudio downloads o
 </p>
 
 <p align="center">
-  Made with ❤️ for mobile developers everywhere by Yudhi Armyndharis & DexStudio Community
+  DexStudio is maintained by <a href="https://github.com/gestontech">gestontech</a>. Includes MIT-licensed code; see <a href="LICENSE">LICENSE</a>.
 </p>
