@@ -126,7 +126,7 @@ object ToolchainRegistry {
             // pack the current rule makes: measure again before a release.
             estimatedSize = 41_000_000,
             downloadSize = 11_300_000,
-            downloadUrl = "https://github.com/rmyndharis/VSCodroid/releases/latest/download/toolchain_ruby.zip",
+            downloadUrl = "https://github.com/gestontech/DexStudio/releases/latest/download/toolchain_ruby.zip",
         ),
         ToolchainInfo(
             packName = "toolchain_java",
@@ -144,7 +144,7 @@ object ToolchainRegistry {
             // for a point release of openjdk-25, which Termux has made before.
             estimatedSize = 192_000_000,
             downloadSize = 70_000_000,
-            downloadUrl = "https://github.com/rmyndharis/VSCodroid/releases/latest/download/toolchain_java.zip",
+            downloadUrl = "https://github.com/gestontech/DexStudio/releases/latest/download/toolchain_java.zip",
         ),
         ToolchainInfo(
             packName = "toolchain_cpp",
@@ -164,7 +164,7 @@ object ToolchainRegistry {
             // once, so it asks for about twice this figure plus the buffer.
             estimatedSize = 280_000_000,
             downloadSize = 81_000_000,
-            downloadUrl = "https://github.com/rmyndharis/VSCodroid/releases/latest/download/toolchain_cpp.zip",
+            downloadUrl = "https://github.com/gestontech/DexStudio/releases/latest/download/toolchain_cpp.zip",
         ),
         ToolchainInfo(
             packName = "toolchain_codex",
@@ -184,7 +184,7 @@ object ToolchainRegistry {
             // larger build can still outgrow them.
             estimatedSize = 395_000_000,
             downloadSize = 153_000_000,
-            downloadUrl = "https://github.com/rmyndharis/VSCodroid/releases/latest/download/toolchain_codex.zip",
+            downloadUrl = "https://github.com/gestontech/DexStudio/releases/latest/download/toolchain_codex.zip",
             offeredInPicker = false,
         ),
         ToolchainInfo(
@@ -199,7 +199,7 @@ object ToolchainRegistry {
             // refuses a tree or a ZIP above them at release time.
             estimatedSize = 44_000_000,
             downloadSize = 9_000_000,
-            downloadUrl = "https://github.com/rmyndharis/VSCodroid/releases/latest/download/toolchain_copilot.zip",
+            downloadUrl = "https://github.com/gestontech/DexStudio/releases/latest/download/toolchain_copilot.zip",
             offeredInPicker = false,
         ),
     )
