@@ -1340,7 +1340,7 @@ next section.
 Toolchains are never bundled inside the APK. Play Store installs fetch them as
 on-demand asset packs; sideloaded installs download them over HTTPS from this app
 version's GitHub Release when the asset is available, falling back to the
-[latest release](https://github.com/rmyndharis/VSCodroid/releases/latest).
+[latest release](https://github.com/gestontech/DexStudio/releases/latest).
 Either way they land in the app's own storage and survive app updates.
 GitHub Copilot Chat is made for one version of the editor: an update that brings another
 turns it off and says so, and you install it again from the Toolchains screen.

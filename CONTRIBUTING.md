@@ -72,7 +72,7 @@ git clone https://github.com/<your-username>/DexStudio.git
 cd DexStudio
 
 # Add upstream remote
-git remote add upstream https://github.com/rmyndharis/VSCodroid.git
+git remote add upstream https://github.com/gestontech/DexStudio.git
 ```
 
 ### Preparing Assets
@@ -1110,9 +1110,9 @@ stubbing a function that returns a `Thread`.
 
 ### Before You Start
 
-1. Check [existing issues](https://github.com/rmyndharis/VSCodroid/issues) and [PRs](https://github.com/rmyndharis/VSCodroid/pulls) to avoid duplicating work.
+1. Check [existing issues](https://github.com/gestontech/DexStudio/issues) and [PRs](https://github.com/gestontech/DexStudio/pulls) to avoid duplicating work.
 2. For large changes, open an issue first to discuss the approach.
-3. Issues labeled [`good first issue`](https://github.com/rmyndharis/VSCodroid/labels/good%20first%20issue) or [`help wanted`](https://github.com/rmyndharis/VSCodroid/labels/help%20wanted) are good starting points.
+3. Issues labeled [`good first issue`](https://github.com/gestontech/DexStudio/labels/good%20first%20issue) or [`help wanted`](https://github.com/gestontech/DexStudio/labels/help%20wanted) are good starting points.
 
 ### Making Changes
 
@@ -1172,7 +1172,7 @@ An issue is cheap. Re-deriving a defect someone already found is not.
 
 ## Reporting Bugs
 
-Before reporting, check [existing issues](https://github.com/rmyndharis/VSCodroid/issues).
+Before reporting, check [existing issues](https://github.com/gestontech/DexStudio/issues).
 
 Include in your bug report:
 - **Device model** and **Android version**
@@ -1184,14 +1184,14 @@ Include in your bug report:
 
 ## Suggesting Features
 
-Use the [Feature Request template](https://github.com/rmyndharis/VSCodroid/issues/new?template=feature_request.yml). Describe:
+Use the [Feature Request template](https://github.com/gestontech/DexStudio/issues/new?template=feature_request.yml). Describe:
 - The problem your feature would solve
 - Your proposed solution
 - Alternatives you have considered
 
 ## Questions?
 
-- [Issues](https://github.com/rmyndharis/VSCodroid/issues) -- for questions, bugs and feature requests
+- [Issues](https://github.com/gestontech/DexStudio/issues) -- for questions, bugs and feature requests
 
 ---
 

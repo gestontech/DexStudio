@@ -1661,7 +1661,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tapping Shift on the key row and then typing on the soft keyboard inserts the character. The interceptor now takes over for Ctrl and Alt chords only.
 - Ctrl+comma opens Settings and Ctrl+space asks for suggestions; both were previously unreachable by touch.
 - The backslash key works. It is reached by holding `/` on the second page of the key row, and the script built for it was not valid.
-- Terminal profile picker was empty, leaving no way to switch terminals ([#3](https://github.com/rmyndharis/VSCodroid/issues/3)).
+- Terminal profile picker was empty, leaving no way to switch terminals ([#3](https://github.com/gestontech/DexStudio/issues/3)).
 - Chat panels were unusable: the extra key row covered the bottom of the page, exactly where VS Code anchors the chat toolbar.
 - Tap targets stay finger-sized whichever way you hold the device, and are reconsidered on every rotation and resize rather than fixed at page load. Sizing now follows the pointer rather than screen width.
 - In landscape the editor no longer extends under the punch-hole camera, which is a separate inset from the system bars.
@@ -1670,7 +1670,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Status bar icons were invisible in light mode. The app is always dark, but the bars followed the device theme; they are now pinned to light-on-dark.
 - A crash in the page renderer during startup no longer takes the whole app with it, and the recovered window keeps its spacing below the status bar.
 - A WebView rebuilt after a renderer crash no longer comes back without its Android bridge.
-- Cold start no longer crashes while the WebView still shows its placeholder URL. Thanks [@4in4in](https://github.com/4in4in) ([#6](https://github.com/rmyndharis/VSCodroid/pull/6)).
+- Cold start no longer crashes while the WebView still shows its placeholder URL. Thanks [@4in4in](https://github.com/4in4in) ([#6](https://github.com/gestontech/DexStudio/pull/6)).
 - The editor starts without waiting on the launcher shortcut being published. Cold-start handoff fell from 50 ms to 15 ms, and from 129 ms to 24 ms at worst.
 
 **Toolchains**
